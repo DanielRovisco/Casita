@@ -193,20 +193,23 @@ var byT=function(a,b){return new Date(a.t)-new Date(b.t)};
 /* ---------- lojas ---------- */
 /* tpl = pesquisa nativa que respondeu; site = pesquisa via Google restrita ao domínio (funciona em qualquer loja) */
 var STORES=[
- {n:'Amazon.es',tpl:'https://www.amazon.es/s?k={q}'},
- {n:'PCComponentes',tpl:'https://www.pccomponentes.pt/buscar/?query={q}'},
- {n:'Rádio Popular',tpl:'https://www.radiopopular.pt/pesquisa?q={q}'},
- {n:'PCDIGA',site:'pcdiga.com'},
- {n:'Globaldata',site:'globaldata.pt'},
- {n:'Worten',site:'worten.pt'},
- {n:'Fnac',site:'fnac.pt'},
- {n:'Chip7',site:'chip7.pt'},
- {n:'Aquário Eletrónica',site:'aquario.pt'},
- {n:'Castro Electrónica',site:'castroelectronica.pt'},
- {n:'NanoChip',site:'nanochip.pt'}
+ {n:'Amazon.es',site:'amazon.es',tpl:'https://www.amazon.es/s?k={q}'},
+ {n:'PCComponentes',site:'pccomponentes.pt',tpl:'https://www.pccomponentes.pt/buscar/?query={q}'},
+ {n:'Rádio Popular',site:'radiopopular.pt',tpl:'https://www.radiopopular.pt/pesquisa?q={q}'},
+ {n:'PCDIGA',site:'pcdiga.com',tpl:'https://www.pcdiga.com/search?query={q}'},
+ {n:'Globaldata',site:'globaldata.pt',tpl:'https://www.globaldata.pt/catalogsearch/result/?q={q}'},
+ {n:'Worten',site:'worten.pt',tpl:'https://www.worten.pt/search?query={q}'},
+ {n:'Fnac',site:'fnac.pt',tpl:'https://www.fnac.pt/SearchResult/ResultList.aspx?Search={q}'},
+ {n:'Chip7',site:'chip7.pt',tpl:'https://www.chip7.pt/catalogsearch/result/?q={q}'},
+ {n:'Aquário Eletrónica',site:'aquario.pt',tpl:'https://www.aquario.pt/pesquisa?controller=search&s={q}'},
+ {n:'Castro Electrónica',site:'castroelectronica.pt',tpl:'https://www.castroelectronica.pt/pesquisa?controller=search&s={q}'},
+ {n:'NanoChip',site:'nanochip.pt',tpl:'https://www.nanochip.pt/pesquisa?controller=search&s={q}'}
 ];
-function searchUrl(s,q){return s.tpl?s.tpl.replace('{q}',encodeURIComponent(q).replace(/%20/g,'+')):'https://www.google.com/search?q='+encodeURIComponent('site:'+s.site+' '+q)}
+/* Só PCComponentes e Rádio Popular responderam com 200 nos testes; os outros padrões são os habituais de cada plataforma e não foram confirmados. */
+function searchUrl(s,q){return s.tpl.replace('{q}',encodeURIComponent(q).replace(/%20/g,'+'))}
+function googleUrl(store,q){var s=STORES.filter(function(x){return x.n===store})[0];return s?'https://www.google.com/search?q='+encodeURIComponent('site:'+s.site+' '+q):''}
 function makeOffers(q){return STORES.map(function(s){return {store:s.n,url:searchUrl(s,q),direct:false}})}
+function defaultKw(q){return String(q||'').toLowerCase().split(/\s+/).map(function(t){return t.replace(/[(),]/g,'')}).filter(function(t){return t.length>=3&&(/\d/.test(t)||t.length>=5)&&!/^m\.?2$/.test(t)&&!/^\d+x\d+/.test(t)&&t!=='nvme'&&t!=='pcie'})}
 
 /* ---------- datas ---------- */
 function dshort(iso){return new Date(iso).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}
@@ -225,7 +228,7 @@ function parseMoney(s){
 function parsePage(text){
   text=String(text||'');
   var unavailable=/atualmente n[ãa]o dispon[ií]vel|n[aã]o est[aá] dispon[ií]vel|esgotado|no disponible|temporalmente agotado|currently unavailable/i.test(text);
-  var re=/(\d{1,3}(?:[.\s ]\d{3})*|\d+)[,.](\d{2})\s*€|€\s*(\d{1,3}(?:[.\s ]\d{3})*|\d+)(?:[,.](\d{2}))?(?!\d)/g,m,price=NaN;
+  var re=/(?<![\w,.])(\d{1,3}(?:[.  ]\d{3})*|\d+)[,.](\d{2})\s*€|€[  ]?(\d{1,3}(?:[.  ]\d{3})*|\d+)(?:[,.](\d{2}))?(?![\d])/g,m,price=NaN;
   while((m=re.exec(text))){
     var v=m[1]!=null?parseMoney(m[1]+','+m[2]):parseMoney(m[3]+(m[4]?','+m[4]:''));
     if(v>=1&&v<=20000){price=v;break}
@@ -249,6 +252,9 @@ function normalize(p){
     p.offers=[mine].concat(makeOffers(p.q).filter(function(o){return o.store!==st}));
   }
   p.history.forEach(function(h){if(!h.store)h.store=p.offers[0]?p.offers[0].store:'Amazon.es'});
+  if(!Array.isArray(p.kw)||!p.kw.length)p.kw=defaultKw(p.q);
+  p.offers.forEach(function(o){ /* links de pesquisa antigos (Google) passam para a pesquisa da loja */
+    if(!o.direct&&/^https:\/\/www\.google\.com\/search/.test(o.url||'')){var s=STORES.filter(function(x){return x.n===o.store})[0];if(s)o.url=searchUrl(s,p.q)}});
   return p;
 }
 function offerNow(p,store){var l=p.history.filter(function(h){return h.store===store}).sort(byT);return l.length?l[l.length-1]:null}
@@ -283,7 +289,8 @@ function stats(p){
 function slug(n){return (n||'produto').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Math.random().toString(36).slice(2,7)}
 function defaults(){
   var now=new Date().toISOString();
-  function mk(id,name,cat,q,notes,ref,hist){return {id:id,name:name,category:cat,q:q,offers:makeOffers(q),target:null,fav:false,favPrice:null,favStore:null,favAt:null,refPrice:ref,notes:notes,history:hist,createdAt:now}}
+  var KW={'kingston-nv3-2tb':['kingston','nv3','2tb'],'corsair-vengeance-ddr5-32gb':['corsair','vengeance','32gb','6400'],'amd-ryzen-7-9800x3d':['9800x3d']};
+  function mk(id,name,cat,q,notes,ref,hist){return {id:id,name:name,category:cat,q:q,kw:KW[id],offers:makeOffers(q),target:null,fav:false,favPrice:null,favStore:null,favAt:null,refPrice:ref,notes:notes,history:hist,createdAt:now}}
   return [
    mk('kingston-nv3-2tb','Kingston NV3 NVMe PCIe 4.0 SSD interno 2TB M.2 2280','SSD','Kingston NV3 2TB M.2 2280','Sem preço lido ainda. Abre as lojas (Detalhe) e regista.',null,[]),
    mk('corsair-vengeance-ddr5-32gb','CORSAIR Vengeance RGB DDR5 32GB (2x16GB) 6400MHz','RAM','Corsair Vengeance RGB DDR5 32GB 2x16GB 6400','Na Amazon.es estava “atualmente indisponível” na captura.',null,[{t:now,p:null,src:'captura',store:'Amazon.es'}]),
@@ -324,35 +331,105 @@ function toggleFav(id){
 }
 
 /* ---------- atualização ---------- */
-async function autoFetch(url){
-  var mcp=await claude.use('mcp');if(!mcp)throw {code:'no_host'};
-  await mcp.callTool('host:claude_browser','navigate',{url:url});
-  var r=await mcp.callTool('host:claude_browser','get_page_text',{});
-  var text=typeof r.payload==='string'?r.payload:(r.content||[]).map(function(c){return c.text||''}).join('\n');
-  var out=parsePage(text);if(out.price==null&&!out.unavailable)throw {code:'no_price'};return out;
+/* Extração: procura o nome do produto (palavras obrigatórias) e lê os preços logo a seguir. */
+var BAD=/\b(tray|usados?|recondicionad[oa]s?|reacondicionad[oa]s?|renewed|refurbished|segunda m[aã]o)\b/i;
+var UNAV=/atualmente n[ãa]o dispon[ií]vel|n[aã]o est[aá] dispon[ií]vel|indispon[ií]vel|esgotado|no disponible|agotado|currently unavailable/i;
+function prices(text){
+  var re=/(?<![\w,.])(\d{1,3}(?:[.  ]\d{3})*|\d+)[,.](\d{2})\s*€|€[  ]?(\d{1,3}(?:[.  ]\d{3})*|\d+)(?:[,.](\d{2}))?(?![\d])/g,m,out=[];
+  while((m=re.exec(String(text)))){var v=m[1]!=null?parseMoney(m[1]+','+m[2]):parseMoney(m[3]+(m[4]?','+m[4]:''));if(v>=1&&v<=20000)out.push(v)}
+  return out;
+}
+function extractPrice(text,p){
+  text=String(text||'');var low=text.toLowerCase(),kw=(p.kw||[]).map(function(k){return k.toLowerCase()});
+  if(!kw.length)return null;
+  var anchor=kw[0],i,from=0;
+  while((i=low.indexOf(anchor,from))>-1){
+    from=i+anchor.length;
+    var nxt=low.indexOf(anchor,from),end=(nxt>-1&&nxt<i+600)?nxt:i+600; /* um cartão = do nome até ao próximo nome */
+    var title=low.slice(Math.max(0,i-60),Math.min(end,i+260));
+    if(!kw.every(function(k){return title.indexOf(k)>-1})||BAD.test(low.slice(i,end)))continue;
+    var ps=prices(text.slice(i,end));
+    if(ps.length){var mx=Math.max.apply(null,ps);ps=ps.filter(function(v){return v>=mx*0.5});return {price:Math.min.apply(null,ps),unavailable:false,from:'pesquisa'}}
+    if(UNAV.test(low.slice(i,end)))return {price:null,unavailable:true,from:'pesquisa'};
+  }
+  return null;
+}
+
+/* ---------- atualização (browser integrado da app Claude para computador) ---------- */
+var BR='host:claude_browser',tab={id:null,noPreview:false};
+var FATAL={server_not_connected:1,capability_disabled:1,capability_removed:1,not_granted:1,not_in_manifest:1,approval_required:1,cancelled:1,needs_reauth:1,blocked_by_policy:1,selection_required:1};
+var isFatal=function(e){return !!(e&&FATAL[e.code])};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function textOf(r){var pl=r&&r.payload;if(typeof pl==='string')return pl;if(pl&&typeof pl.text==='string')return pl.text;return ((r&&r.content)||[]).map(function(c){return c.text||''}).join('\n')}
+function tabIdOf(r){var pl=r&&r.payload;if(pl&&typeof pl==='object'&&pl.tabId!=null)return pl.tabId;var t=textOf(r),m=/"?tab_?id"?\s*[:=]?\s*"?(\d+)/i.exec(t);return m?+m[1]:null}
+async function openUrl(mcp,url){
+  if(tab.id==null&&!tab.noPreview){
+    try{var r=await mcp.callTool(BR,'preview_start',{url:url});tab.id=tabIdOf(r);tab.noPreview=true;return}
+    catch(e){if(isFatal(e))throw e;tab.noPreview=true}
+  }
+  var a={url:url};if(tab.id!=null)a.tabId=tab.id;
+  await mcp.callTool(BR,'navigate',a);
+}
+async function readOffer(p,o,mcp){
+  await openUrl(mcp,o.url);
+  var out=null;
+  for(var k=0;k<2&&!out;k++){
+    await sleep(k?3500:2500);
+    var r=await mcp.callTool(BR,'get_page_text',tab.id!=null?{tabId:tab.id}:{}),text=textOf(r);
+    out=extractPrice(text,p);
+    if(!out&&o.direct){var pp=parsePage(text);if(pp.price!=null||pp.unavailable)out={price:pp.price,unavailable:pp.unavailable,from:'produto'}}
+  }
+  if(!out)throw {code:'no_match'};
+  return out;
 }
 async function refreshAll(pid){
-  if(ui.refreshing)return;
-  var ps=pid?[byId(pid)]:products;ps=ps.filter(Boolean);
+  if(ui.refreshing){ui.stop=true;setRefreshBtn();return}
+  var ps=(pid?[byId(pid)]:products).filter(Boolean);
   if(!ps.length){toast('Ainda não há produtos para atualizar.');return}
   var pairs=[],rows=[];
-  ps.forEach(function(p){p.offers.forEach(function(o){rows.push({pid:p.id,store:o.store});if(o.direct&&isHttps(o.url))pairs.push({p:p,o:o})})});
-  if(!pairs.length){openManual(rows,'sem-links');return}
-  ui.refreshing=true;setRefreshBtn(0,pairs.length);
-  var done={},ok=0;
-  for(var i=0;i<pairs.length;i++){
-    setRefreshBtn(i+1,pairs.length);var x=pairs[i];ui.busy[x.p.id]=true;render();
-    try{var r=await autoFetch(x.o.url);addObs(x.p,r.price,'auto',x.o.store);save(x.p);done[x.p.id+'|'+x.o.store]=1;ok++}catch(e){}
-    delete ui.busy[x.p.id];
+  ps.forEach(function(p){p.offers.forEach(function(o){rows.push({pid:p.id,store:o.store});if(isHttps(o.url))pairs.push({p:p,o:o})})});
+  var mcp=null;try{mcp=await claude.use('mcp')}catch(e){}
+  if(!mcp){openManual(rows,'sem-app');return}
+  ui.refreshing=true;ui.stop=false;tab.id=null;tab.noPreview=false;
+  var done={},ok=0,fatal=null;
+  for(var i=0;i<pairs.length&&!ui.stop;i++){
+    var x=pairs[i];setRefreshBtn(i+1,pairs.length,x.o.store);ui.busy[x.p.id]=true;render();
+    try{var r=await readOffer(x.p,x.o,mcp);addObs(x.p,r.price,r.from==='pesquisa'?'auto-pesquisa':'auto',x.o.store);save(x.p);done[x.p.id+'|'+x.o.store]=1;ok++}
+    catch(e){if(isFatal(e)){fatal=e}}
+    delete ui.busy[x.p.id];if(fatal)break;
   }
-  ui.refreshing=false;setRefreshBtn();render();if(ui.panel&&ui.panel.type==='detail')drawPanel();
-  if(ok)toast(ok+(ok===1?' preço atualizado':' preços atualizados'));
+  var stopped=ui.stop;ui.refreshing=false;ui.stop=false;setRefreshBtn();render();if(ui.panel&&ui.panel.type==='detail')drawPanel();
+  if(ok)toast(ok+(ok===1?' preço lido':' preços lidos')+(stopped?' (parado). ':'. ')+'Confirma na loja os que te surpreenderem.');
+  else if(stopped)toast('Atualização parada.');
   var left=rows.filter(function(r){return !done[r.pid+'|'+r.store]});
-  if(left.length)openManual(left,ok?'parcial':'sem-auto');
+  if(fatal)openManual(left,'erro',fatal);
+  else if(!stopped&&left.length)openManual(left,ok?'parcial':'sem-auto');
 }
-function setRefreshBtn(i,n){
-  var b=$('#btn-refresh');b.disabled=ui.refreshing;
-  b.innerHTML=ui.refreshing?'<span class="spin"></span> '+(n?'A atualizar '+i+'/'+n+'…':'A atualizar…'):'↻ Atualizar preços';
+function setRefreshBtn(i,n,store){
+  var b=$('#btn-refresh');
+  b.innerHTML=ui.refreshing?(ui.stop?'A parar…':'<span class="spin"></span> Parar · '+(i||0)+'/'+(n||0)+(store?' · '+esc(store):'')):'↻ Atualizar preços';
+}
+function errText(e){
+  var c=e&&e.code;
+  if(c==='server_not_connected'||c==='capability_disabled'||c==='capability_removed'||c==='not_granted')return 'O browser integrado não está disponível nesta vista. Abre o artifact na app Claude para computador (só aí existe).';
+  if(c==='not_in_manifest'||c==='approval_required'||c==='cancelled')return 'A app pediu autorização para o browser integrado e ficou recusada ou pendente. Volta a tentar e permite quando a app perguntar.';
+  if(c==='blocked_by_policy')return 'A política da tua organização bloqueia esta ferramenta do browser.';
+  return 'Erro do browser integrado ('+(c||'desconhecido')+'): '+String((e&&e.message)||'').slice(0,160);
+}
+async function diagBrowser(){
+  var el=$('#diag'),out=[];function log(s){out.push(s);el.textContent=out.join('\n')}
+  log('A testar…');
+  var mcp=null;try{mcp=await claude.use('mcp')}catch(e){}
+  if(!mcp){log('✗ mcp indisponível nesta vista. Abre o artifact na app Claude para computador.');return}
+  log('✓ mcp disponível');
+  try{var l=await mcp.listTools(BR),sv=l.servers&&l.servers[0];
+    log(sv?'✓ browser integrado ligado. Ferramentas: '+sv.tools.map(function(t){return t.name}).join(', '):'✗ browser integrado não encontrado. Abre na app Claude para computador.')}
+  catch(e){log('✗ listTools: '+(e.code||'erro')+' '+String(e.message||'').slice(0,160))}
+  var p=products[0];if(!p){log('Sem produtos para testar a leitura.');return}
+  var o=p.offers.filter(function(x){return x.store==='PCComponentes'})[0]||p.offers[0];
+  log('A ler '+o.store+' · '+p.name+' …');tab.id=null;tab.noPreview=false;
+  try{var r=await readOffer(p,o,mcp);log('✓ leitura: '+(r.price!=null?money(r.price):'indisponível')+' ('+r.from+'). Confirma na loja.')}
+  catch(e){log('✗ leitura: '+(e.code==='no_match'?'a página abriu mas não encontrei o produto com preço (palavras: '+p.kw.join(', ')+')':errText(e)))}
 }
 
 /* ---------- gráficos ---------- */
@@ -499,7 +576,7 @@ function detailView(p,o){
   var offRows=s.offs.slice().sort(function(a,b){return (a.p==null)-(b.p==null)||a.p-b.p||0}).map(function(x){
     var si=p.offers.indexOf(x.o),isBest=best!=null&&x.p===best;
     var st=x.p!=null?'<b class="num '+(isBest?'good':'')+'">'+money(x.p)+'</b>':(x.seen?'<span class="muted">indisponível</span>':'<span class="muted">—</span>');
-    var link=isHttps(x.o.url)?'<a href="'+esc(x.o.url)+'" target="_blank" rel="noopener">'+(x.o.direct?'produto ↗':'pesquisar ↗')+'</a>':'<span class="muted">sem link</span>';
+    var link=isHttps(x.o.url)?'<a href="'+esc(x.o.url)+'" target="_blank" rel="noopener">'+(x.o.direct?'produto ↗':'pesquisar ↗')+'</a>'+(x.o.direct?'':' · <a href="'+esc(googleUrl(x.o.store,p.q))+'" target="_blank" rel="noopener">Google ↗</a>'):'<span class="muted">sem link</span>';
     var edit=(o.editOffer===si)?'<tr><td colspan="5"><form class="f-offer" data-id="'+esc(p.id)+'" data-si="'+si+'" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="o-url" type="url" value="'+esc(x.o.url)+'" style="flex:1 1 220px;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)" aria-label="Link"><label style="display:flex;gap:6px;align-items:center;font-size:.84rem"><input id="o-direct" type="checkbox"'+(x.o.direct?' checked':'')+'> link direto do produto</label><button class="btn sm primary" type="submit">Guardar</button></form></td></tr>':'';
     return '<tr><td>'+esc(x.o.store)+(isBest?' <span class="badge hit">melhor</span>':'')+'</td><td>'+st+'</td><td class="muted">'+(x.t?ago(x.t):'')+'</td><td>'+link+'</td><td><button class="btn sm" data-act="o-price" data-id="'+esc(p.id)+'" data-si="'+si+'">Registar</button> <button class="btn sm" data-act="o-link" data-id="'+esc(p.id)+'" data-si="'+si+'">Link</button> <button class="btn sm danger" data-act="o-del" data-id="'+esc(p.id)+'" data-si="'+si+'" aria-label="Remover loja">×</button></td></tr>'+edit;
   }).join('');
@@ -513,7 +590,7 @@ function detailView(p,o){
    '<h3 class="sub">Lojas ('+p.offers.length+')</h3><div class="tablewrap"><table><thead><tr><th>Loja</th><th>Preço</th><th>Visto</th><th>Link</th><th></th></tr></thead><tbody>'+offRows+'</tbody></table></div>'+
    '<form id="f-store" data-id="'+esc(p.id)+'" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end"><div class="field" style="flex:1 1 140px"><label for="s-name">Adicionar loja</label><input id="s-name" placeholder="Nome da loja" required></div><div class="field" style="flex:2 1 220px"><label for="s-url">Link</label><input id="s-url" type="url" placeholder="https://…"></div><button class="btn" type="submit">Adicionar</button></form>'+
    '<form id="f-edit" data-id="'+esc(p.id)+'" style="display:flex;flex-direction:column;gap:12px"><h3 class="sub">Editar produto</h3>'+
-   field('e-name','Nome',p.name,'required')+field('e-q','Termo de pesquisa',p.q||p.name,'')+
+   field('e-name','Nome',p.name,'required')+field('e-q','Termo de pesquisa',p.q||p.name,'')+field('e-kw','Palavras obrigatórias (separadas por vírgulas)',(p.kw||[]).join(', '),'')+'<p class="hint">A leitura automática só aceita um resultado que contenha todas estas palavras, para não ler o produto errado.</p>'+
    '<div class="row2">'+field('e-cat','Categoria',p.category||'','')+field('e-target','Preço alvo (€)',p.target!=null?String(p.target).replace('.',','):'','inputmode="decimal"')+'</div>'+
    '<div class="field"><label for="e-notes">Notas</label><textarea id="e-notes" rows="2">'+esc(p.notes||'')+'</textarea></div>'+
    '<div class="actions"><button class="btn primary" type="submit">Guardar alterações</button></div></form>'+
@@ -526,12 +603,12 @@ function manualView(o){
     var p=byId(r.pid);if(!p)return;n++;
     if(r.pid!==last){h+='<h3 class="grp">'+esc(p.name)+'</h3>';last=r.pid}
     var of=p.offers.filter(function(x){return x.store===r.store})[0],now=offerNow(p,r.store);
-    h+='<div class="mrow'+(o.errs&&o.errs[i]?' err':'')+'"><div class="nm">'+esc(r.store)+'<small>'+(now?(now.p!=null?'último '+money(now.p):'indisponível'):'sem preço')+(of&&isHttps(of.url)?' · <a href="'+esc(of.url)+'" target="_blank" rel="noopener">abrir ↗</a>':'')+'</small></div><input data-m="'+i+'" aria-label="Preço em '+esc(r.store)+'" placeholder="382,21 ou texto da página" autocomplete="off"></div>';
+    h+='<div class="mrow'+(o.errs&&o.errs[i]?' err':'')+'"><div class="nm">'+esc(r.store)+'<small>'+(now?(now.p!=null?'último '+money(now.p):'indisponível'):'sem preço')+(of&&isHttps(of.url)?' · <a href="'+esc(of.url)+'" target="_blank" rel="noopener">abrir ↗</a>':'')+(of&&!of.direct?' · <a href="'+esc(googleUrl(r.store,p.q))+'" target="_blank" rel="noopener">Google ↗</a>':'')+'</small></div><input data-m="'+i+'" aria-label="Preço em '+esc(r.store)+'" placeholder="382,21 ou texto da página" autocomplete="off"></div>';
   });
-  var why={
-   'sem-links':'A leitura automática precisa de links diretos de produto e da app Claude para computador. Abre cada loja (abrir ↗), copia o preço ou o texto da página e cola aqui. Deixa em branco o que não encontrares.',
-   'sem-auto':'Não consegui ler as lojas automaticamente. Regista os preços à mão: escreve o valor ou cola o texto da página e o preço é extraído.',
-   'parcial':'Algumas lojas ficaram por ler. Regista-as à mão: escreve o valor ou cola o texto da página.'}[o.why]||'';
+  var why=(o.why==='erro'?errText(o.err)+' Entretanto podes registar à mão.':{
+   'sem-app':'O browser integrado só existe na app Claude para computador, e esta vista não o tem. Abre o artifact lá para a leitura ser automática. Entretanto regista à mão: escreve o valor ou cola o texto da página.',
+   'sem-auto':'Não encontrei o produto com preço nestas páginas (a loja pode ter bloqueado, não ter o artigo, ou o link de pesquisa não existir). Regista à mão: escreve o valor ou cola o texto da página.',
+   'parcial':'Estas lojas ficaram por ler. Regista-as à mão: escreve o valor ou cola o texto da página.'}[o.why])||'';
   return shell('Registo de preços',
    '<p class="hint" style="font-size:.9rem">'+why+'</p><form id="f-manual">'+h+'<div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Guardar preços</button><button class="btn" type="button" data-act="close">Fechar</button></div></form>');
 }
@@ -542,9 +619,11 @@ function dataView(){
    '<div class="field"><label for="d-out">Exportar (JSON)</label><textarea id="d-out" class="code" readonly>'+esc(json)+'</textarea></div>'+
    '<div class="actions"><button class="btn" data-act="copy-json">Copiar</button><button class="btn" data-act="save-json">Guardar ficheiro</button></div>'+
    '<div class="field"><label for="d-in">Importar (cola o JSON)</label><textarea id="d-in" class="code" placeholder="[ { &quot;id&quot;: … } ]"></textarea></div>'+
-   '<div class="actions"><button class="btn primary" data-act="import-json">Importar</button></div>');
+   '<div class="actions"><button class="btn primary" data-act="import-json">Importar</button></div>'+
+   '<h3 class="sub">Diagnóstico do browser integrado</h3><p class="hint">Testa a ligação à app Claude para computador e faz uma leitura real de uma loja. Mostra aqui o resultado.</p>'+
+   '<div class="actions"><button class="btn" data-act="diag">Testar leitura</button></div><pre id="diag" class="num" style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:10px;font-size:.78rem;margin:0;min-height:2.4em"></pre>');
 }
-function openManual(rows,why){openPanel({type:'manual',rows:rows,errs:{},why:why})}
+function openManual(rows,why,err){openPanel({type:'manual',rows:rows,errs:{},why:why,err:err})}
 
 /* ---------- toast ---------- */
 function toast(msg,undo){
@@ -567,7 +646,8 @@ document.addEventListener('click',function(e){
   else if(a==='filter'){ui.filter=t.getAttribute('data-v');render()}
   else if(a==='seed'){defaults().forEach(function(x){products.push(x);save(x)});render();toast('Produtos iniciais carregados')}
   else if(a==='refresh-all')refreshAll();
-  else if(a==='refresh-one')refreshAll(id);
+  else if(a==='refresh-one'){if(ui.refreshing){toast('Já está a atualizar. Usa “Parar” primeiro.');return}refreshAll(id)}
+  else if(a==='diag')diagBrowser();
   else if(a==='unavail'){p=byId(id);addObs(p,null,'manual',$('#pr-store').value);closePanel();commit(p);toast('Marcado como indisponível')}
   else if(a==='del-obs'){p=byId(id);p.history.splice(+t.getAttribute('data-i'),1);commit(p)}
   else if(a==='del-ask'){ui.panel.confirmDel=true;drawPanel()}
@@ -592,7 +672,7 @@ document.addEventListener('submit',function(e){
   if(f.id==='f-add'){
     var name=$('#a-name').value.trim();if(!name)return;
     var tg=parseMoney($('#a-target').value||'x'),pr=parseMoney($('#a-price').value||'x'),q=$('#a-q').value.trim()||name,st=$('#a-store').value,url=$('#a-url').value.trim();
-    p={id:slug(name),name:name,q:q,category:$('#a-cat').value.trim(),offers:makeOffers(q),target:isNaN(tg)?null:tg,fav:false,favPrice:null,favStore:null,favAt:null,refPrice:null,notes:'',history:[],createdAt:new Date().toISOString()};
+    p={id:slug(name),name:name,q:q,kw:defaultKw(q),category:$('#a-cat').value.trim(),offers:makeOffers(q),target:isNaN(tg)?null:tg,fav:false,favPrice:null,favStore:null,favAt:null,refPrice:null,notes:'',history:[],createdAt:new Date().toISOString()};
     if(isHttps(url)){var of=p.offers.filter(function(o){return o.store===st})[0];of.url=url;of.direct=true}
     if(!isNaN(pr))addObs(p,pr,'manual',st);
     closePanel();commit(p);toast('Produto adicionado');
@@ -602,7 +682,7 @@ document.addEventListener('submit',function(e){
     addObs(p,r.price,'manual',$('#pr-store').value);closePanel();commit(p);toast(r.price!=null?'Preço guardado: '+money(r.price):'Marcado como indisponível');
   }else if(f.id==='f-edit'){
     p=byId(f.getAttribute('data-id'));var t=parseMoney($('#e-target').value||'x'),oldq=p.q;
-    p.name=$('#e-name').value.trim()||p.name;p.q=$('#e-q').value.trim()||p.name;p.category=$('#e-cat').value.trim();p.target=isNaN(t)?null:t;p.notes=$('#e-notes').value;
+    p.name=$('#e-name').value.trim()||p.name;p.q=$('#e-q').value.trim()||p.name;p.kw=$('#e-kw').value.split(',').map(function(k){return k.trim().toLowerCase()}).filter(Boolean);if(!p.kw.length)p.kw=defaultKw(p.q);p.category=$('#e-cat').value.trim();p.target=isNaN(t)?null:t;p.notes=$('#e-notes').value;
     if(p.q!==oldq)p.offers.forEach(function(o){if(!o.direct){var s=STORES.filter(function(x){return x.n===o.store})[0];if(s)o.url=searchUrl(s,p.q)}});
     commit(p);toast('Alterações guardadas');
   }else if(f.id==='f-store'){
