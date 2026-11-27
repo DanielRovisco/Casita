@@ -1,0 +1,559 @@
+<title>Casita Preços</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cabeçalho + barra de filtros + grelha de cartões de produto; painéis laterais para detalhe/formulários.
+   Cor: neutros azulados, laranja Amazon como acento, verde/vermelho só para subidas e descidas, âmbar para favorito. */
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --surface2:#eceef4; --ink:#14171f; --muted:#5b6479; --line:#dcdfe8;
+  --accent:#e5570a; --accent-ink:#ffffff; --good:#0b8a5a; --bad:#c92a3a; --fav:#c98400;
+  --good-bg:#e1f5ec; --bad-bg:#fbe7e9; --fav-bg:#fdf1d6; --shadow:0 10px 40px rgba(20,23,31,.18);
+  --f-ui:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-num:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1017; --surface:#161a24; --surface2:#1e2330; --ink:#eceff6; --muted:#98a1b6; --line:#2a3041;
+  --accent:#ff7a2e; --accent-ink:#1a0d03; --good:#3ccf91; --bad:#ff6b78; --fav:#f2b53a;
+  --good-bg:#10291f; --bad-bg:#2e1519; --fav-bg:#2d2410; --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1017; --surface:#161a24; --surface2:#1e2330; --ink:#eceff6; --muted:#98a1b6; --line:#2a3041;
+  --accent:#ff7a2e; --accent-ink:#1a0d03; --good:#3ccf91; --bad:#ff6b78; --fav:#f2b53a;
+  --good-bg:#10291f; --bad-bg:#2e1519; --fav-bg:#2d2410; --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45;
+  padding-block:20px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+/* cabeçalho */
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.brand h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.9rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);font-size:.76rem;font-weight:500}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok i{background:var(--good)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500;display:inline-flex;gap:8px;align-items:center;min-height:38px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:.84rem}
+.btn[disabled]{opacity:.55;cursor:default}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+
+/* resumo */
+.summary{display:flex;flex-wrap:wrap;gap:6px 28px;padding:12px 0;border-block:1px solid var(--line)}
+.summary div{display:flex;flex-direction:column;gap:0}
+.summary b{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+.summary span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.good{color:var(--good)} .bad{color:var(--bad)}
+
+/* barra de filtros */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar input[type=search]{flex:1 1 200px;min-width:0;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:.84rem;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+
+/* cartões */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.fav{border-color:var(--fav)}
+.card-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.card-head h2{font-size:1rem;font-weight:600;margin:0;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.78rem;color:var(--muted);margin-top:4px}
+.tag{background:var(--surface2);padding:1px 8px;border-radius:5px;font-weight:500}
+.star{flex:none;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.star svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.star[aria-pressed=true]{background:var(--fav-bg);border-color:var(--fav);color:var(--fav)}
+.star[aria-pressed=true] svg{fill:currentColor}
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.price{font-family:var(--f-num);font-size:2rem;font-weight:600;letter-spacing:-.03em;line-height:1}
+.price.none{font-size:1.2rem;color:var(--muted);font-weight:500}
+.delta{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-num);font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.delta.dn{background:var(--good-bg);color:var(--good)} .delta.up{background:var(--bad-bg);color:var(--bad)} .delta.eq{background:var(--surface2);color:var(--muted)}
+.spark{width:112px;height:40px;flex:none}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:.82rem;color:var(--muted);margin:0}
+.facts dt{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.facts dd{margin:0;color:var(--ink);font-family:var(--f-num);font-size:.85rem}
+.favbox{background:var(--fav-bg);border-radius:8px;padding:8px 10px;font-size:.82rem;display:flex;flex-direction:column;gap:2px}
+.favbox b{font-family:var(--f-num)}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--surface2)}
+.badge.hit{background:var(--good-bg);color:var(--good)} .badge.warn{background:var(--bad-bg);color:var(--bad)}
+.card-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.card-foot .grow{flex:1}
+.ago{font-size:.76rem;color:var(--muted)}
+
+.empty{border:1px dashed var(--line);border-radius:12px;padding:36px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty h2{margin:0;font-size:1.2rem}
+.empty p{margin:0;color:var(--muted);max-width:46ch}
+
+/* painéis */
+.veil{position:fixed;inset:0;background:rgba(10,12,18,.55);z-index:50;display:flex;justify-content:flex-end}
+.panel{background:var(--surface);width:min(620px,100%);height:100%;overflow-y:auto;box-shadow:var(--shadow);
+  padding-block:20px calc(28px + env(safe-area-inset-bottom,0px));padding-top:calc(20px + env(safe-area-inset-top,0px));
+  padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.panel header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.panel h2{margin:0;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+.x{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:36px;height:36px;font-size:1.2rem;flex:none}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field textarea{padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-width:0;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.hint{font-size:.8rem;color:var(--muted);margin:0}
+.chartbox{background:var(--bg);border-radius:10px;padding:10px}
+.chartbox svg{width:100%;height:auto;display:block}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+.statline{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.statline div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.statline span{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.statline b{font-family:var(--f-num);font-size:1rem}
+.mrow{display:grid;grid-template-columns:1fr minmax(130px,190px);gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow .nm{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.mrow .nm small{display:block;color:var(--muted);font-weight:400}
+.mrow input{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-width:0;width:100%}
+.mrow.err input{border-color:var(--bad)}
+@media (max-width:480px){.mrow{grid-template-columns:1fr}}
+textarea.code{font-family:var(--f-num);font-size:.78rem;min-height:140px;resize:vertical}
+.confirm{background:var(--bad-bg);border-radius:8px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+
+.toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none;padding-inline:16px}
+.toast{pointer-events:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:9px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:100%;font-size:.9rem}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;padding:0}
+</style>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="brand">
+      <h1>Casita Preços</h1>
+      <p><span>Controlo de preços Amazon.es</span><span class="pill" id="storage"><i></i><span>a ligar…</span></span></p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="refresh-all" id="btn-refresh">↻ Atualizar preços</button>
+      <button class="btn" data-act="add">＋ Adicionar produto</button>
+      <button class="btn" data-act="data">Dados</button>
+    </div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Pesquisar por nome, categoria ou loja" aria-label="Pesquisar">
+    <div class="chips" id="chips"></div>
+    <select id="sort" aria-label="Ordenar">
+      <option value="recent">Mais recentes</option>
+      <option value="name">Nome A–Z</option>
+      <option value="price-asc">Preço mais baixo</option>
+      <option value="price-desc">Preço mais alto</option>
+      <option value="drop">Maior queda desde favorito</option>
+      <option value="last">Maior queda desde última verificação</option>
+    </select>
+  </div>
+  <div class="grid" id="list"></div>
+</div>
+<div id="layer"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var eur=new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
+var money=function(n){return n==null||isNaN(n)?'—':eur.format(n)};
+var signed=function(n){return (n>0?'+':n<0?'−':'')+eur.format(Math.abs(n))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var KEY='casita-precos-v1', COL='products';
+var products=[], dbh=null, mode='a ligar', loaded=false;
+var ui={filter:'all',sort:'recent',q:'',busy:{},refreshing:false,panel:null};
+
+/* ---------- datas ---------- */
+function dshort(iso){return new Date(iso).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}
+function dlong(iso){return new Date(iso).toLocaleString('pt-PT',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function ago(iso){var s=(Date.now()-new Date(iso))/1000;if(s<90)return 'agora mesmo';var m=s/60;if(m<60)return 'há '+Math.round(m)+' min';var h=m/60;if(h<24)return 'há '+Math.round(h)+' h';var d=h/24;return 'há '+Math.round(d)+(Math.round(d)===1?' dia':' dias')}
+
+/* ---------- leitura de preços ---------- */
+function parseMoney(s){
+  s=String(s).replace(/[€\s ]/g,'');if(!/^\d[\d.,]*$/.test(s))return NaN;
+  var lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');
+  if(lc>-1&&ld>-1){var dec=lc>ld?',':'.';s=dec===','?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+  else if(lc>-1){s=s.replace(/\./g,'').replace(',','.')}
+  else if(ld>-1){if(/\.\d{3}$/.test(s)&&s.split('.').length>1&&!/\.\d{2}$/.test(s))s=s.replace(/\./g,'')}
+  var n=parseFloat(s);return isFinite(n)?n:NaN;
+}
+function parsePage(text){
+  text=String(text||'');
+  var unavailable=/atualmente n[ãa]o dispon[ií]vel|n[aã]o est[aá] dispon[ií]vel|no disponible|temporalmente agotado|currently unavailable/i.test(text);
+  var re=/(\d{1,3}(?:[.\s ]\d{3})*|\d+)[,.](\d{2})\s*€|€\s*(\d{1,3}(?:[.\s ]\d{3})*|\d+)(?:[,.](\d{2}))?(?!\d)/g,m,price=NaN;
+  while((m=re.exec(text))){
+    var v=m[1]!=null?parseMoney(m[1]+','+m[2]):parseMoney(m[3]+(m[4]?','+m[4]:''));
+    if(v>=1&&v<=20000){price=v;break}
+  }
+  return {price:isNaN(price)?null:price,unavailable:unavailable&&isNaN(price)};
+}
+function readInput(s){ // número simples ou texto colado da página
+  s=String(s||'').trim();if(!s)return null;
+  var n=parseMoney(s);if(!isNaN(n))return {price:n,unavailable:false};
+  var r=parsePage(s);return (r.price!=null||r.unavailable)?r:{error:true};
+}
+
+/* ---------- modelo ---------- */
+function priced(p){return (p.history||[]).filter(function(h){return h.p!=null}).sort(function(a,b){return new Date(a.t)-new Date(b.t)})}
+function stats(p){
+  var h=priced(p),n=h.length,ps=h.map(function(x){return x.p});
+  var s={n:n,checks:(p.history||[]).length,cur:n?ps[n-1]:null,prev:n>1?ps[n-2]:null,min:null,max:null,avg:null,minAt:null,last:null};
+  if(n){s.min=Math.min.apply(null,ps);s.max=Math.max.apply(null,ps);s.avg=ps.reduce(function(a,b){return a+b},0)/n;
+    for(var i=n-1;i>=0;i--)if(h[i].p===s.min){s.minAt=h[i].t;break}}
+  var all=(p.history||[]).slice().sort(function(a,b){return new Date(a.t)-new Date(b.t)});
+  s.last=all.length?all[all.length-1].t:null;
+  s.favDiff=(p.fav&&p.favPrice!=null&&s.cur!=null)?s.cur-p.favPrice:null;
+  s.favPct=s.favDiff!=null?s.favDiff/p.favPrice*100:null;
+  s.lastDiff=(s.prev!=null&&s.cur!=null)?s.cur-s.prev:null;
+  s.hit=(p.target!=null&&s.cur!=null&&s.cur<=p.target);
+  s.lowest=(s.n>1&&s.cur===s.min);
+  return s;
+}
+function slug(n){return (n||'produto').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Math.random().toString(36).slice(2,7)}
+function defaults(){
+  var now=new Date().toISOString();
+  return [
+   {id:'kingston-nv3-2tb',name:'Kingston NV3 NVMe PCIe 4.0 SSD interno 2TB M.2 2280',category:'SSD',store:'Amazon.es',url:'https://www.amazon.es/s?k=Kingston+NV3+2TB+M.2+2280',target:null,fav:false,favPrice:null,favAt:null,unavailable:false,refPrice:null,notes:'Substitui o link pela página do produto para atualizar automaticamente.',history:[],createdAt:now},
+   {id:'corsair-vengeance-ddr5-32gb',name:'CORSAIR Vengeance RGB DDR5 32GB (2x16GB) 6400MHz',category:'RAM',store:'Amazon.es',url:'https://www.amazon.es/s?k=Corsair+Vengeance+RGB+DDR5+32GB+2x16GB+6400',target:null,fav:false,favPrice:null,favAt:null,unavailable:true,refPrice:null,notes:'Estava “atualmente indisponível” na altura da captura.',history:[],createdAt:now},
+   {id:'amd-ryzen-7-9800x3d',name:'AMD Ryzen 7 9800X3D 4.7GHz, 8 núcleos, 104MB L2+L3, AM5',category:'CPU',store:'Amazon.es',url:'https://www.amazon.es/s?k=AMD+Ryzen+7+9800X3D',target:null,fav:false,favPrice:null,favAt:null,unavailable:false,refPrice:426.93,notes:'Preço inicial lido da tua captura de ecrã. Mediana Amazon: 426,93 €.',history:[{t:now,p:382.21,src:'captura'}],createdAt:now}
+  ];
+}
+
+/* ---------- armazenamento ---------- */
+var queue={};
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(products))}catch(e){}}
+function loadLocal(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):[]}catch(e){return[]}}
+function save(p){
+  if(!dbh){persistLocal();return Promise.resolve()}
+  var body=JSON.parse(JSON.stringify(p));
+  var prev=queue[p.id]||Promise.resolve();
+  queue[p.id]=prev.then(function(){return dbh.collection(COL).doc(p.id).set(body)}).catch(function(e){toast('Não foi possível guardar na nuvem ('+(e&&e.code||'erro')+'). A cópia local mantém-se.');persistLocal()});
+  persistLocal();return queue[p.id];
+}
+function remove(id){
+  products=products.filter(function(x){return x.id!==id});persistLocal();render();
+  if(dbh){dbh.collection(COL).doc(id).delete().catch(function(e){toast('Erro ao eliminar na nuvem ('+(e&&e.code||'erro')+').')})}
+}
+function byId(id){return products.filter(function(p){return p.id===id})[0]}
+function commit(p){var i=products.findIndex(function(x){return x.id===p.id});if(i<0)products.unshift(p);else products[i]=p;save(p);render();if(ui.panel&&ui.panel.id===p.id)drawPanel()}
+
+function addObs(p,price,src){
+  p.history=p.history||[];
+  if(price==null){p.history.push({t:new Date().toISOString(),p:null,src:src});p.unavailable=true}
+  else{p.history.push({t:new Date().toISOString(),p:Math.round(price*100)/100,src:src});p.unavailable=false;
+    if(p.fav&&p.favPrice==null){p.favPrice=Math.round(price*100)/100;p.favLate=true}}
+  if(p.history.length>600)p.history=p.history.slice(-600);
+}
+
+/* ---------- favoritos ---------- */
+function toggleFav(id){
+  var p=byId(id);if(!p)return;var before=JSON.parse(JSON.stringify(p)),s=stats(p);
+  if(!p.fav){p.fav=true;p.favAt=new Date().toISOString();p.favPrice=s.cur;p.favLate=false;
+    commit(p);toast(s.cur!=null?'Favorito guardado a '+money(s.cur):'Favorito guardado. O preço fica registado na próxima atualização.')}
+  else{p.fav=false;p.favAt=null;p.favPrice=null;p.favLate=false;commit(p);toast('Removido dos favoritos',function(){products[products.findIndex(function(x){return x.id===id})]=before;save(before);render();if(ui.panel)drawPanel()})}
+}
+
+/* ---------- atualização ---------- */
+async function autoFetch(p){
+  var mcp=await claude.use('mcp');if(!mcp)throw {code:'no_host'};
+  await mcp.callTool('host:claude_browser','navigate',{url:p.url});
+  var r=await mcp.callTool('host:claude_browser','get_page_text',{});
+  var text=typeof r.payload==='string'?r.payload:(r.content||[]).map(function(c){return c.text||''}).join('\n');
+  var out=parsePage(text);if(out.price==null&&!out.unavailable)throw {code:'no_price'};return out;
+}
+async function refreshOne(p){
+  ui.busy[p.id]=true;render();
+  try{var r=await autoFetch(p);addObs(p,r.price,'auto');commit(p);return true}
+  catch(e){return false}
+  finally{delete ui.busy[p.id];render()}
+}
+async function refreshAll(ids){
+  if(ui.refreshing)return;
+  var list=(ids?ids.map(byId):products).filter(function(p){return p&&/^https:\/\//.test(p.url||'')});
+  if(!products.length){toast('Ainda não há produtos para atualizar.');return}
+  ui.refreshing=true;setRefreshBtn();
+  var failed=[],ok=0;
+  for(var i=0;i<list.length;i++){
+    setRefreshBtn(i+1,list.length);
+    var good=await refreshOne(list[i]);if(good)ok++;else failed.push(list[i].id);
+  }
+  products.forEach(function(p){if(list.indexOf(p)<0&&failed.indexOf(p.id)<0)failed.push(p.id)});
+  ui.refreshing=false;setRefreshBtn();
+  if(ok)toast(ok+(ok===1?' preço atualizado':' preços atualizados'));
+  if(failed.length){openManual(failed,ok===0)}
+}
+function setRefreshBtn(i,n){
+  var b=$('#btn-refresh');b.disabled=ui.refreshing;
+  b.innerHTML=ui.refreshing?'<span class="spin"></span> '+(n?'A atualizar '+i+'/'+n+'…':'A atualizar…'):'↻ Atualizar preços';
+}
+
+/* ---------- gráficos ---------- */
+function pts(p){return priced(p).map(function(h){return {t:+new Date(h.t),p:h.p}})}
+function spark(p){
+  var d=pts(p),W=112,H=40;
+  if(d.length<2)return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="4" y1="20" x2="108" y2="20" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/></svg>';
+  var t0=d[0].t,t1=d[d.length-1].t,lo=Math.min.apply(null,d.map(function(x){return x.p})),hi=Math.max.apply(null,d.map(function(x){return x.p}));
+  if(hi===lo){hi+=1;lo-=1}
+  var X=function(t){return t1===t0?W/2:6+(t-t0)/(t1-t0)*(W-12)},Y=function(v){return H-6-(v-lo)/(hi-lo)*(H-12)};
+  var path=d.map(function(x,i){return (i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.p).toFixed(1)}).join('');
+  var last=d[d.length-1],col=last.p<=d[d.length-2].p?'var(--good)':'var(--bad)';
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(last.t).toFixed(1)+'" cy="'+Y(last.p).toFixed(1)+'" r="3.2" fill="'+col+'"/></svg>';
+}
+function bigChart(p){
+  var d=pts(p),W=560,H=240,L=62,R=16,T=14,B=30;
+  if(!d.length)return '<p class="hint" style="padding:18px;text-align:center">Sem preços registados. Usa “Registar preço” ou atualiza.</p>';
+  var vals=d.map(function(x){return x.p}).concat(p.target!=null?[p.target]:[],p.fav&&p.favPrice!=null?[p.favPrice]:[]);
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*.15||Math.max(1,hi*.03);lo-=pad;hi+=pad;
+  var t0=d[0].t,t1=d[d.length-1].t;
+  var X=function(t){return t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R)},Y=function(v){return T+(1-(v-lo)/(hi-lo))*(H-T-B)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Histórico de preços">';
+  for(var i=0;i<4;i++){var v=lo+(hi-lo)*i/3,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">'+Math.round(v)+' €</text>'}
+  if(p.fav&&p.favPrice!=null){var yf=Y(p.favPrice);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yf+'" y2="'+yf+'" stroke="var(--fav)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(W-R)+'" y="'+(yf-5)+'" text-anchor="end" font-size="11" fill="var(--fav)" font-weight="600">favorito '+money(p.favPrice)+'</text>'}
+  if(p.target!=null){var yt=Y(p.target);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yt+'" y2="'+yt+'" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="2 4"/><text x="'+L+'" y="'+(yt+14)+'" font-size="11" fill="var(--good)" font-weight="600">alvo '+money(p.target)+'</text>'}
+  var path=d.map(function(x,i){return (i?'L':'M')+X(x.t).toFixed(1)+' '+Y(x.p).toFixed(1)}).join('');
+  s+='<path d="'+path+'" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>';
+  d.forEach(function(x,i){var last=i===d.length-1;s+='<circle cx="'+X(x.t).toFixed(1)+'" cy="'+Y(x.p).toFixed(1)+'" r="'+(last?5:3)+'" fill="'+(last?'var(--accent)':'var(--surface)')+'" stroke="'+(last?'var(--accent)':'var(--ink)')+'" stroke-width="1.8"><title>'+money(x.p)+' · '+dlong(x.t)+'</title></circle>'});
+  if(p.fav&&p.favAt){var tf=+new Date(p.favAt);if(tf>=t0&&tf<=t1&&p.favPrice!=null)s+='<circle cx="'+X(tf)+'" cy="'+Y(p.favPrice)+'" r="6" fill="none" stroke="var(--fav)" stroke-width="2"/>'}
+  s+='<text x="'+L+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)">'+dshort(d[0].t)+'</text><text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+dshort(d[d.length-1].t)+'</text></svg>';
+  return s;
+}
+
+/* ---------- cartões ---------- */
+var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z" stroke-linejoin="round"/></svg>';
+function visible(){
+  var q=ui.q.trim().toLowerCase();
+  var l=products.filter(function(p){
+    if(q&&(p.name+' '+(p.category||'')+' '+(p.store||'')).toLowerCase().indexOf(q)<0)return false;
+    var s=stats(p);
+    if(ui.filter==='fav')return p.fav;
+    if(ui.filter==='hit')return s.hit;
+    if(ui.filter==='un')return p.unavailable;
+    return true});
+  var key={
+   name:function(a,b){return a.name.localeCompare(b.name,'pt')},
+   'price-asc':function(a,b){return (stats(a).cur==null)-(stats(b).cur==null)||stats(a).cur-stats(b).cur},
+   'price-desc':function(a,b){return (stats(a).cur==null)-(stats(b).cur==null)||stats(b).cur-stats(a).cur},
+   drop:function(a,b){return (stats(a).favPct==null)-(stats(b).favPct==null)||stats(a).favPct-stats(b).favPct},
+   last:function(a,b){return (stats(a).lastDiff==null)-(stats(b).lastDiff==null)||stats(a).lastDiff-stats(b).lastDiff},
+   recent:function(a,b){return new Date(b.createdAt||0)-new Date(a.createdAt||0)}
+  }[ui.sort];
+  return l.sort(key);
+}
+function card(p){
+  var s=stats(p),busy=ui.busy[p.id];
+  var delta='';
+  if(s.lastDiff!=null)delta=s.lastDiff<0?'<span class="delta dn">▼ '+money(-s.lastDiff)+'</span>':s.lastDiff>0?'<span class="delta up">▲ '+money(s.lastDiff)+'</span>':'<span class="delta eq">= igual</span>';
+  var priceHtml=s.cur!=null?'<div class="price">'+money(s.cur)+'</div>':'<div class="price none">'+(p.unavailable?'Indisponível':'Sem preço')+'</div>';
+  var badges='';
+  if(p.unavailable&&s.cur!=null)badges+='<span class="badge warn">Indisponível agora</span>';
+  if(s.hit)badges+='<span class="badge hit">Alvo atingido</span>';
+  else if(p.target!=null&&s.cur!=null)badges+='<span class="badge">Faltam '+money(s.cur-p.target)+' para o alvo</span>';
+  if(s.lowest)badges+='<span class="badge hit">Mínimo histórico</span>';
+  var fav='';
+  if(p.fav){
+    var line=p.favPrice!=null?'Favorito a <b>'+money(p.favPrice)+'</b> em '+dshort(p.favAt)+(p.favLate?' (1.º preço registado)':''):'Favorito desde '+dshort(p.favAt)+' (sem preço na altura)';
+    var cmp=s.favDiff!=null?'<span class="'+(s.favDiff<0?'good':s.favDiff>0?'bad':'muted')+'">Agora '+signed(s.favDiff)+' ('+(s.favPct>0?'+':'')+s.favPct.toFixed(1).replace('.',',')+'%)</span>':'';
+    fav='<div class="favbox"><span>'+line+'</span>'+cmp+'</div>';
+  }
+  var ref=p.refPrice!=null&&s.cur!=null?'<dt>vs. mediana Amazon</dt><dd class="'+(s.cur<p.refPrice?'good':'bad')+'">'+signed(s.cur-p.refPrice)+'</dd>':'<dt>Verificações</dt><dd>'+s.checks+'</dd>';
+  var host='';try{host=new URL(p.url).hostname.replace(/^www\./,'')}catch(e){host=p.store||''}
+  return '<article class="card'+(p.fav?' fav':'')+'" data-id="'+esc(p.id)+'">'+
+   '<div class="card-head"><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="meta">'+(p.category?'<span class="tag">'+esc(p.category)+'</span>':'')+'<span>'+esc(p.store||host)+'</span></div></div>'+
+   '<button class="star" data-act="fav" data-id="'+esc(p.id)+'" aria-pressed="'+(p.fav?'true':'false')+'" aria-label="'+(p.fav?'Remover dos favoritos':'Marcar como favorito e guardar o preço atual')+'" title="'+(p.fav?'Remover dos favoritos':'Favorito: guarda o preço de agora')+'">'+STAR+'</button></div>'+
+   '<div class="price-row"><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">'+priceHtml+delta+'</div>'+spark(p)+'</div>'+
+   (badges?'<div class="badges">'+badges+'</div>':'')+fav+
+   '<dl class="facts"><div><dt>Mínimo</dt><dd>'+money(s.min)+'</dd></div><div><dt>Máximo</dt><dd>'+money(s.max)+'</dd></div><div><dt>Média</dt><dd>'+money(s.avg)+'</dd></div><div>'+ref+'</div></dl>'+
+   '<div class="card-foot"><button class="btn sm" data-act="detail" data-id="'+esc(p.id)+'">Detalhe</button>'+
+   '<button class="btn sm" data-act="price" data-id="'+esc(p.id)+'">Registar preço</button>'+
+   '<button class="btn sm" data-act="refresh-one" data-id="'+esc(p.id)+'"'+(busy?' disabled':'')+' aria-label="Atualizar este produto">'+(busy?'<span class="spin"></span>':'↻')+'</button>'+
+   '<span class="grow"></span><span class="ago">'+(s.last?ago(s.last):'sem verificações')+'</span></div></article>';
+}
+
+function render(){
+  var sEl=$('#storage');sEl.className='pill'+(mode==='nuvem'?' ok':'');sEl.lastChild.textContent=mode==='nuvem'?'Guardado na nuvem':mode==='local'?'Guardado só neste browser':'a ligar…';
+  var favs=products.filter(function(p){return p.fav}),hits=products.filter(function(p){return stats(p).hit}).length,save=0,any=false;
+  favs.forEach(function(p){var s=stats(p);if(s.favDiff!=null){save+=-s.favDiff;any=true}});
+  $('#summary').innerHTML='<div><b>'+products.length+'</b><span>Produtos</span></div><div><b>'+favs.length+'</b><span>Favoritos</span></div><div><b>'+hits+'</b><span>Alvos atingidos</span></div><div><b class="'+(any?(save>0?'good':save<0?'bad':''):'')+'">'+(any?signed(-save):'—')+'</b><span>Variação nos favoritos</span></div>';
+  var chips=[['all','Todos'],['fav','Favoritos'],['hit','Alvo atingido'],['un','Indisponíveis']];
+  $('#chips').innerHTML=chips.map(function(c){return '<button class="chip" data-act="filter" data-v="'+c[0]+'" aria-pressed="'+(ui.filter===c[0])+'">'+c[1]+'</button>'}).join('');
+  var l=visible();
+  if(!loaded){$('#list').innerHTML='<div class="empty" style="grid-column:1/-1"><span class="spin"></span><p>A carregar os teus produtos…</p></div>';return}
+  if(!products.length){$('#list').innerHTML='<div class="empty" style="grid-column:1/-1"><h2>Ainda não segues nenhum produto</h2><p>Carrega os três artigos da tua lista da Amazon ou adiciona o primeiro com o link do produto.</p><div class="actions"><button class="btn primary" data-act="seed">Carregar os 3 produtos iniciais</button><button class="btn" data-act="add">＋ Adicionar produto</button></div></div>';return}
+  if(!l.length){$('#list').innerHTML='<div class="empty" style="grid-column:1/-1"><h2>Nada corresponde aos filtros</h2><p>Limpa a pesquisa ou escolhe “Todos”.</p></div>';return}
+  $('#list').innerHTML=l.map(card).join('');
+}
+
+/* ---------- painéis ---------- */
+function openPanel(o){ui.panel=o;drawPanel()}
+function closePanel(){ui.panel=null;$('#layer').innerHTML=''}
+function shell(title,body){return '<div class="veil" data-act="veil"><div class="panel" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header><h2>'+esc(title)+'</h2><button class="x" data-act="close" aria-label="Fechar">×</button></header>'+body+'</div></div>'}
+function drawPanel(){
+  var o=ui.panel;if(!o){$('#layer').innerHTML='';return}
+  var keep=document.activeElement&&document.activeElement.id;
+  var h='';
+  if(o.type==='add')h=addForm();
+  else if(o.type==='detail'){var p=byId(o.id);if(!p){closePanel();return}h=detailView(p,o)}
+  else if(o.type==='price'){var q=byId(o.id);if(!q){closePanel();return}h=shell('Registar preço',priceForm(q))}
+  else if(o.type==='manual')h=manualView(o);
+  else if(o.type==='data')h=dataView();
+  $('#layer').innerHTML=h;
+  if(keep){var el=document.getElementById(keep);if(el&&el.focus)el.focus()}
+}
+function field(id,label,val,extra){return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'></div>'}
+function addForm(){
+  return shell('Adicionar produto','<form id="f-add" class="grid" style="grid-template-columns:1fr;gap:12px">'+
+   field('a-name','Nome *','','required placeholder="Ex.: Samsung 990 Pro 2TB"')+
+   field('a-url','Link da Amazon.es','','type="url" placeholder="https://www.amazon.es/dp/…"')+
+   '<div class="row2">'+field('a-cat','Categoria','','list="cats" placeholder="CPU, SSD, RAM…"')+field('a-store','Loja','Amazon.es','')+'</div>'+
+   '<datalist id="cats"><option>CPU</option><option>GPU</option><option>SSD</option><option>RAM</option><option>Motherboard</option><option>Fonte</option><option>Caixa</option></datalist>'+
+   '<div class="row2">'+field('a-price','Preço atual (€)','','inputmode="decimal" placeholder="opcional"')+field('a-target','Preço alvo (€)','','inputmode="decimal" placeholder="avisa quando chegar aqui"')+'</div>'+
+   '<p class="hint">Dica: cola o link do produto (não da pesquisa) para a atualização automática conseguir ler o preço.</p>'+
+   '<div class="actions"><button class="btn primary" type="submit">Adicionar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></form>');
+}
+function priceForm(p){
+  var s=stats(p);
+  return '<p class="muted" style="margin:0">'+esc(p.name)+(s.cur!=null?' · último '+money(s.cur):'')+'</p>'+
+   '<form id="f-price" data-id="'+esc(p.id)+'" style="display:flex;flex-direction:column;gap:12px">'+
+   '<div class="field"><label for="pr-in">Preço ou texto copiado da página</label><input id="pr-in" inputmode="decimal" placeholder="Ex.: 382,21 ou cola o texto da página" autocomplete="off"></div>'+
+   (/^https:\/\//.test(p.url||'')?'<p class="hint"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Abrir na loja ↗</a> · copia o preço (ou a página toda) e cola acima.</p>':'')+
+   '<div class="actions"><button class="btn primary" type="submit">Guardar preço</button><button class="btn" type="button" data-act="unavail" data-id="'+esc(p.id)+'">Marcar indisponível</button></div></form>';
+}
+function detailView(p,o){
+  var s=stats(p),hist=(p.history||[]).slice().sort(function(a,b){return new Date(b.t)-new Date(a.t)});
+  var rows=hist.map(function(h){var i=p.history.indexOf(h);return '<tr><td>'+dlong(h.t)+'</td><td class="num">'+(h.p!=null?money(h.p):'indisponível')+'</td><td>'+esc(h.src||'')+'</td><td><button class="btn sm danger" data-act="del-obs" data-id="'+esc(p.id)+'" data-i="'+i+'" aria-label="Apagar registo">×</button></td></tr>'}).join('');
+  var del=o.confirmDel?'<div class="confirm"><span>Eliminar “'+esc(p.name)+'” e todo o histórico?</span><button class="btn sm danger" data-act="del-yes" data-id="'+esc(p.id)+'">Eliminar</button><button class="btn sm" data-act="del-no">Cancelar</button></div>':'<button class="btn danger" data-act="del-ask">Eliminar produto</button>';
+  var favTxt=p.fav?(p.favPrice!=null?money(p.favPrice):'—'):'—';
+  return shell(p.name,
+   '<div class="statline"><div><span>Atual</span><b>'+money(s.cur)+'</b></div><div><span>Mínimo</span><b>'+money(s.min)+'</b></div><div><span>Máximo</span><b>'+money(s.max)+'</b></div><div><span>Média</span><b>'+money(s.avg)+'</b></div><div><span>Favorito</span><b>'+favTxt+'</b></div>'+(s.minAt?'<div><span>Mínimo em</span><b>'+dshort(s.minAt)+'</b></div>':'')+'</div>'+
+   '<div class="chartbox">'+bigChart(p)+'</div>'+
+   '<div class="actions"><button class="btn" data-act="fav" data-id="'+esc(p.id)+'">'+(p.fav?'★ Remover dos favoritos':'☆ Marcar favorito (guarda '+money(s.cur)+')')+'</button><button class="btn" data-act="price" data-id="'+esc(p.id)+'">Registar preço</button><button class="btn" data-act="refresh-one" data-id="'+esc(p.id)+'">↻ Atualizar</button></div>'+
+   '<form id="f-edit" data-id="'+esc(p.id)+'" style="display:flex;flex-direction:column;gap:12px"><h3 style="margin:4px 0 0;font-size:1rem">Editar</h3>'+
+   field('e-name','Nome',p.name,'required')+field('e-url','Link','' +(p.url||''),'type="url"')+
+   '<div class="row2">'+field('e-cat','Categoria',p.category||'','')+field('e-target','Preço alvo (€)',p.target!=null?String(p.target).replace('.',','):'','inputmode="decimal"')+'</div>'+
+   '<div class="field"><label for="e-notes">Notas</label><textarea id="e-notes" rows="2">'+esc(p.notes||'')+'</textarea></div>'+
+   '<div class="actions"><button class="btn primary" type="submit">Guardar alterações</button></div></form>'+
+   '<h3 style="margin:4px 0 0;font-size:1rem">Histórico ('+hist.length+')</h3>'+
+   (rows?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Preço</th><th>Origem</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="hint">Sem registos ainda.</p>')+del);
+}
+function manualView(o){
+  var rows=o.ids.map(function(id){var p=byId(id);if(!p)return '';var s=stats(p);
+    return '<div class="mrow'+(o.errs&&o.errs[id]?' err':'')+'"><div class="nm">'+esc(p.name)+'<small>'+(s.cur!=null?'último '+money(s.cur):'sem preço')+(/^https:\/\//.test(p.url||'')?' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">abrir ↗</a>':'')+'</small></div><input data-m="'+esc(id)+'" aria-label="Preço de '+esc(p.name)+'" placeholder="382,21 ou texto da página" autocomplete="off"></div>'}).join('');
+  return shell('Registo manual de preços',
+   '<p class="hint" style="font-size:.9rem">'+esc(o.reason)+'</p><form id="f-manual">'+rows+'<div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Guardar preços</button><button class="btn" type="button" data-act="close">Fechar</button></div></form>');
+}
+function dataView(){
+  var json=JSON.stringify(products,null,2);
+  return shell('Dados',
+   '<p class="hint" style="font-size:.9rem">Exporta uma cópia de segurança ou importa produtos de outro dispositivo. A importação junta os produtos pelo identificador e não apaga os existentes.</p>'+
+   '<div class="field"><label for="d-out">Exportar (JSON)</label><textarea id="d-out" class="code" readonly>'+esc(json)+'</textarea></div>'+
+   '<div class="actions"><button class="btn" data-act="copy-json">Copiar</button><button class="btn" data-act="save-json">Guardar ficheiro</button></div>'+
+   '<div class="field"><label for="d-in">Importar (cola o JSON)</label><textarea id="d-in" class="code" placeholder="[ { &quot;id&quot;: … } ]"></textarea></div>'+
+   '<div class="actions"><button class="btn primary" data-act="import-json">Importar</button></div>');
+}
+function openManual(ids,none){
+  openPanel({type:'manual',ids:ids,errs:{},reason:none?'A leitura automática só funciona quando abres esta página na app Claude para computador, com o browser integrado. Aqui podes registar o preço à mão: escreve o valor ou cola o texto da página do produto e o preço é extraído.':'Não consegui ler estes produtos automaticamente. Regista o preço à mão: escreve o valor ou cola o texto da página.'});
+}
+
+/* ---------- toast ---------- */
+function toast(msg,undo){
+  var el=document.createElement('div');el.className='toast';el.textContent=msg;
+  if(undo){var b=document.createElement('button');b.textContent='Anular';b.onclick=function(){undo();el.remove()};el.appendChild(b)}
+  $('#toasts').appendChild(el);setTimeout(function(){el.remove()},undo?7000:4200);
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  var a=t.getAttribute('data-act'),id=t.getAttribute('data-id');
+  if(a==='veil'){if(e.target===t)closePanel();return}
+  if(a==='close')closePanel();
+  else if(a==='add')openPanel({type:'add'});
+  else if(a==='data')openPanel({type:'data'});
+  else if(a==='detail')openPanel({type:'detail',id:id});
+  else if(a==='price')openPanel({type:'price',id:id});
+  else if(a==='fav')toggleFav(id);
+  else if(a==='filter'){ui.filter=t.getAttribute('data-v');render()}
+  else if(a==='seed'){defaults().forEach(function(p){products.push(p);save(p)});render();toast('Produtos iniciais carregados')}
+  else if(a==='refresh-all')refreshAll();
+  else if(a==='refresh-one'){var p=byId(id);if(!p)return;
+    if(!/^https:\/\//.test(p.url||'')){openPanel({type:'price',id:id});return}
+    refreshOne(p).then(function(ok){if(ok)toast('Preço atualizado');else openManual([id],false)})}
+  else if(a==='unavail'){var p2=byId(id);addObs(p2,null,'manual');commit(p2);closePanel();toast('Marcado como indisponível')}
+  else if(a==='del-obs'){var p3=byId(id);p3.history.splice(+t.getAttribute('data-i'),1);commit(p3)}
+  else if(a==='del-ask'){ui.panel.confirmDel=true;drawPanel()}
+  else if(a==='del-no'){ui.panel.confirmDel=false;drawPanel()}
+  else if(a==='del-yes'){var gone=byId(id);closePanel();remove(id);toast('Produto eliminado',function(){products.unshift(gone);save(gone);render()})}
+  else if(a==='copy-json'){var txt=$('#d-out');var done=function(){toast('JSON copiado')};
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt.value):Promise.reject()).then(done).catch(function(){txt.focus();txt.select();toast('Seleciona e copia manualmente (Ctrl/Cmd+C)')})}
+  else if(a==='save-json'){claude.use('downloads').then(function(d){if(!d){toast('Guardar ficheiro não está disponível aqui. Usa Copiar.');return}
+    return d.save({filename:'casita-precos.json',data:JSON.stringify(products,null,2)}).then(function(){toast('Ficheiro guardado')})}).catch(function(err){if(!err||err.code!=='declined')toast('Não foi possível guardar o ficheiro. Usa Copiar.')})}
+  else if(a==='import-json'){
+    try{var arr=JSON.parse($('#d-in').value);if(!Array.isArray(arr))throw 0;var n=0;
+      arr.forEach(function(x){if(!x||!x.id||!x.name)return;x.history=Array.isArray(x.history)?x.history:[];var i=products.findIndex(function(p){return p.id===x.id});if(i<0)products.push(x);else products[i]=x;save(x);n++});
+      render();closePanel();toast(n+' produto(s) importado(s)')}catch(err){toast('JSON inválido. Cola o conteúdo exportado.')}}
+});
+document.addEventListener('submit',function(e){
+  e.preventDefault();var f=e.target;
+  if(f.id==='f-add'){
+    var name=$('#a-name').value.trim();if(!name)return;
+    var tg=parseMoney($('#a-target').value||'x'),pr=parseMoney($('#a-price').value||'x');
+    var p={id:slug(name),name:name,url:$('#a-url').value.trim(),category:$('#a-cat').value.trim(),store:$('#a-store').value.trim()||'Amazon.es',target:isNaN(tg)?null:tg,fav:false,favPrice:null,favAt:null,unavailable:false,refPrice:null,notes:'',history:[],createdAt:new Date().toISOString()};
+    if(!isNaN(pr))addObs(p,pr,'manual');
+    closePanel();commit(p);toast('Produto adicionado');
+  }else if(f.id==='f-price'){
+    var p2=byId(f.getAttribute('data-id')),r=readInput($('#pr-in').value);
+    if(!r||r.error){toast('Não consegui ler um preço. Escreve só o valor, por exemplo 382,21.');return}
+    addObs(p2,r.price,'manual');closePanel();commit(p2);toast(r.price!=null?'Preço guardado: '+money(r.price):'Marcado como indisponível');
+  }else if(f.id==='f-edit'){
+    var p3=byId(f.getAttribute('data-id')),t=parseMoney($('#e-target').value||'x');
+    p3.name=$('#e-name').value.trim()||p3.name;p3.url=$('#e-url').value.trim();p3.category=$('#e-cat').value.trim();p3.target=isNaN(t)?null:t;p3.notes=$('#e-notes').value;
+    commit(p3);toast('Alterações guardadas');
+  }else if(f.id==='f-manual'){
+    var o=ui.panel,errs={},saved=0,ins=f.querySelectorAll('input[data-m]');
+    ins.forEach(function(inp){var v=inp.value.trim();if(!v)return;var r=readInput(v),id=inp.getAttribute('data-m');
+      if(!r||r.error){errs[id]=true;return}var p=byId(id);addObs(p,r.price,'manual');save(p);saved++;o.ids=o.ids.filter(function(x){return x!==id})});
+    render();
+    if(Object.keys(errs).length){o.errs=errs;drawPanel();toast('Alguns valores não foram reconhecidos.')}
+    else{closePanel();toast(saved?saved+' preço(s) guardado(s)':'Nada para guardar')}
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.panel)closePanel()});
+$('#q').addEventListener('input',function(e){ui.q=e.target.value;render()});
+$('#sort').addEventListener('change',function(e){ui.sort=e.target.value;render()});
+
+/* ---------- arranque ---------- */
+function startLocal(){mode='local';products=loadLocal();loaded=true;render()}
+render();
+(async function boot(){
+  var db=null;try{db=await claude.use('db')}catch(e){}
+  if(!db){startLocal();return}
+  dbh=db;var timer=setTimeout(function(){if(!loaded){startLocal();dbh=null}},10000);
+  try{
+    db.collection(COL).onSnapshot(function(snap){
+      clearTimeout(timer);mode='nuvem';loaded=true;
+      products=snap.docs.map(function(d){return JSON.parse(JSON.stringify(d.data()))});
+      persistLocal();render();if(ui.panel&&ui.panel.type==='detail')drawPanel();
+    },function(){clearTimeout(timer);if(!loaded){dbh=null;startLocal()}else{mode='local';render()}});
+  }catch(e){clearTimeout(timer);dbh=null;startLocal()}
+})();
+setInterval(function(){if(loaded&&!ui.panel)render()},60000);
+})();
+</script>
