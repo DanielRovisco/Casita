@@ -363,12 +363,7 @@ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 function textOf(r){var pl=r&&r.payload;if(typeof pl==='string')return pl;if(pl&&typeof pl.text==='string')return pl.text;return ((r&&r.content)||[]).map(function(c){return c.text||''}).join('\n')}
 function tabIdOf(r){var pl=r&&r.payload;if(pl&&typeof pl==='object'&&pl.tabId!=null)return pl.tabId;var t=textOf(r),m=/"?tab_?id"?\s*[:=]?\s*"?(\d+)/i.exec(t);return m?+m[1]:null}
 async function openUrl(mcp,url){
-  if(tab.id==null&&!tab.noPreview){
-    try{var r=await mcp.callTool(BR,'preview_start',{url:url});tab.id=tabIdOf(r);tab.noPreview=true;return}
-    catch(e){if(isFatal(e))throw e;tab.noPreview=true}
-  }
-  var a={url:url};if(tab.id!=null)a.tabId=tab.id;
-  await mcp.callTool(BR,'navigate',a);
+  await mcp.callTool(BR,'navigate',{url:url}); /* separador ativo do browser integrado */
 }
 async function readOffer(p,o,mcp){
   await openUrl(mcp,o.url);
