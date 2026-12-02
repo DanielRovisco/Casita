@@ -1,59 +1,85 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Aneis from './Aneis.jsx'
 import { PESSOAS } from '../dados/pessoas.js'
 import { usePresenca } from '../hooks/usePresenca.js'
 
+const ORDEM = ['camila', 'daniel']
+const atraso = (ms) => ({ '--atraso': `${ms}ms` })
+
 /**
- * Primeira vez neste dispositivo: pergunta quem está aí, para saber como
- * cumprimentar. Guarda-se no aparelho; não é uma conta nem uma palavra-passe.
+ * A intro: "Olá, eu sou…" e depois o nome. Aparece uma vez em cada aparelho;
+ * a escolha fica guardada nele e não volta a perguntar. Não é uma conta.
  */
 export default function QuemEs({ quem, onEscolher }) {
   const aberto = quem === null
   const montado = usePresenca(aberto, 700)
+  const [escolhida, setEscolhida] = useState(null)
   const titulo = useRef(null)
+  const temporizador = useRef(null)
 
-  // o foco vai para o título e não para um botão: assim nenhum dos dois
-  // aparece "pré-escolhido", e o Tab leva logo ao Daniel
+  // o foco vai para o título e não para um botão: assim nenhum dos nomes
+  // aparece "pré-escolhido", e o Tab leva logo ao primeiro
   useEffect(() => {
     if (aberto) titulo.current?.focus({ preventScroll: true })
   }, [aberto])
+
+  useEffect(() => () => clearTimeout(temporizador.current), [])
+
+  const escolher = (id) => {
+    if (escolhida) return
+    setEscolhida(id)
+    // um instante para o nome escolhido se acender antes de a intro sair
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    temporizador.current = setTimeout(() => onEscolher(id), reduzido ? 0 : 520)
+  }
 
   if (!montado) return null
 
   return (
     <div
-      className="quem-es"
+      className={`quem-es${escolhida ? ' quem-es--escolhido' : ''}`}
       data-estado={aberto ? 'aberto' : 'fechado'}
       role="dialog"
       aria-modal="true"
       aria-labelledby="quem-es-titulo"
     >
       <div className="quem-es__miolo">
-        <Aneis tamanho={150} respira className="quem-es__aneis" />
+        <div className="revelar" style={atraso(100)}>
+          <Aneis tamanho={150} respira className="quem-es__aneis" />
+        </div>
 
-        <p className="quem-es__etiqueta">Ninho</p>
+        <p className="quem-es__etiqueta revelar" style={atraso(340)}>
+          Ninho
+        </p>
+
         <h1 className="quem-es__titulo" id="quem-es-titulo" ref={titulo} tabIndex={-1}>
-          Quem está <em>aí</em>?
+          <span className="quem-es__linha revelar revelar--suave" style={atraso(540)}>
+            Olá,
+          </span>
+          <span className="quem-es__linha revelar revelar--suave" style={atraso(720)}>
+            <em>eu sou</em>
+          </span>
         </h1>
-        <p className="quem-es__texto">Só para saber como te cumprimentar.</p>
 
         <div className="quem-es__escolhas">
-          {Object.values(PESSOAS).map((p) => (
+          {ORDEM.map((id, i) => (
             <button
-              key={p.id}
-              className="escolha"
+              key={id}
               type="button"
-              onClick={() => onEscolher(p.id)}
+              className={`escolha revelar${escolhida === id ? ' escolha--ativa' : ''}${
+                escolhida && escolhida !== id ? ' escolha--apagada' : ''
+              }`}
+              style={atraso(1050 + i * 140)}
+              onClick={() => escolher(id)}
             >
-              <span className="escolha__inicial" aria-hidden="true">
-                {p.inicial}
-              </span>
-              <span className="escolha__nome">{p.nome}</span>
+              {PESSOAS[id].nome}
             </button>
           ))}
         </div>
 
-        <p className="quem-es__nota">Podes trocar a qualquer momento.</p>
+        <p className="quem-es__nota revelar" style={atraso(1500)}>
+          Só para saber como te cumprimentar. Fica guardado neste aparelho e não volto a perguntar.
+        </p>
       </div>
     </div>
   )

@@ -36,7 +36,7 @@ Depois do `deploy`, é só fazer commit e push para o `main`; o GitHub Pages atu
 ## Notas
 
 - As rotas usam `#` (`#/orcamento`) para funcionarem no GitHub Pages sem servidor.
-- Quem está a usar o aparelho (Daniel ou Camila) serve só para saber como cumprimentar. Não é uma conta. Cada um tem um link pessoal que dispensa a pergunta "Quem está aí?", mesmo num aparelho novo ou com os dados limpos:
+- Quem está a usar o aparelho (Daniel ou Camila) serve só para saber como cumprimentar. Não é uma conta. Na primeira vez em cada aparelho há uma intro ("Olá, eu sou…") onde se escolhe o nome; fica guardado e não volta a perguntar. Cada um tem também um link pessoal que dispensa a intro, mesmo num aparelho novo ou com os dados limpos:
   - Daniel: `https://danielrovisco.github.io/Casita/?quem=daniel`
   - Camila: `https://danielrovisco.github.io/Casita/?quem=camila`
 
