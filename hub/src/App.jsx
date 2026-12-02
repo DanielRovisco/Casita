@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import BarraTopo from './componentes/BarraTopo.jsx'
 import Lateral from './componentes/Lateral.jsx'
 import Paleta from './componentes/Paleta.jsx'
@@ -11,6 +11,11 @@ import { substituirRota, useRota } from './lib/rota.js'
 import AppEmBreve from './paginas/AppEmBreve.jsx'
 import Inicio from './paginas/Inicio.jsx'
 
+/** A página de cada app ativa, descarregada só quando se abre. */
+const PAGINAS = Object.fromEntries(
+  APPS.filter((a) => a.carregar).map((a) => [a.id, lazy(a.carregar)])
+)
+
 export default function App() {
   const rota = useRota()
   const quem = useQuem()
@@ -19,6 +24,7 @@ export default function App() {
   const [paleta, setPaleta] = useState(false)
 
   const app = APPS.find((a) => `/${a.id}` === rota)
+  const PaginaDaApp = app ? PAGINAS[app.id] : null
   const valida = rota === '/' || Boolean(app)
 
   // endereço que não existe: volta ao início
@@ -100,7 +106,12 @@ export default function App() {
 
           <main key={rota} className="pagina">
             {rota === '/' && <Inicio quem={quem} onTrocar={trocar} />}
-            {app && <AppEmBreve app={app} />}
+            {app && PaginaDaApp && (
+              <Suspense fallback={null}>
+                <PaginaDaApp app={app} />
+              </Suspense>
+            )}
+            {app && !PaginaDaApp && <AppEmBreve app={app} />}
           </main>
         </div>
       </div>
