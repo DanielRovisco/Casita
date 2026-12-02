@@ -10,8 +10,6 @@ export const APPS = [
     id: 'orcamento',
     nome: 'Orçamento',
     resumo: 'O mês de cada um, a casa e o carro.',
-    detalhe:
-      'A versão anterior ficou guardada e vai voltar a viver aqui, já a pensar nos dois.',
     icone: 'carteira',
     arte: 'arcos',
     estado: 'em-breve',

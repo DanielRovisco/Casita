@@ -76,10 +76,6 @@ export default function QuemEs({ quem, onEscolher }) {
             </button>
           ))}
         </div>
-
-        <p className="quem-es__nota revelar" style={atraso(1500)}>
-          Só para saber como te cumprimentar. Fica guardado neste aparelho e não volto a perguntar.
-        </p>
       </div>
     </div>
   )

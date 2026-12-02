@@ -305,12 +305,3 @@ kbd {
 .quem-es--escolhido .escolha {
   pointer-events: none;
 }
-
-.quem-es__nota {
-  max-width: 34ch;
-  margin-top: 30px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--texto-3);
-  text-wrap: balance; /* sem uma palavra sozinha na última linha */
-}

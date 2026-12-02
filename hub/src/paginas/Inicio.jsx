@@ -100,7 +100,6 @@ export default function Inicio({ quem, onTrocar }) {
             >
               <Icone nome="mais" tamanho={20} />
               <p className="vazio__titulo">A próxima app</p>
-              <p className="vazio__texto">O que construirmos a seguir fica aqui.</p>
             </div>
           </div>
         </section>

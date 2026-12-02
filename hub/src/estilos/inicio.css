@@ -356,6 +356,9 @@
 
 .estado--solto {
   position: static;
+  display: flex;
+  width: fit-content;
+  margin-top: 36px;
 }
 
 .cartao__corpo {
@@ -441,31 +444,10 @@
   color: var(--texto-2);
 }
 
-.vazio__texto {
-  max-width: 22ch;
-  font-size: 13.5px;
-}
 
 /* ---------- página de uma app que ainda não existe ---------- */
 
-.espera {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  max-width: 520px;
-  margin-top: 40px;
-  padding: 22px 24px;
-  border-radius: 20px;
-  background: var(--cartao);
-  border: 1px solid var(--linha);
-}
 
-.espera p {
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--texto-2);
-}
 
 .voltar {
   display: inline-flex;

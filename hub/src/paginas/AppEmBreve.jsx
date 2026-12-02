@@ -23,13 +23,10 @@ export default function AppEmBreve({ app }) {
           {app.resumo}
         </p>
 
-        <div className="espera revelar" style={atraso(600)}>
-          <span className="estado estado--solto">
-            <i aria-hidden="true" />
-            Em breve
-          </span>
-          <p>{app.detalhe}</p>
-        </div>
+        <span className="estado estado--solto revelar" style={atraso(600)}>
+          <i aria-hidden="true" />
+          Em breve
+        </span>
 
         <a className="voltar revelar" style={atraso(720)} href="#/">
           <Icone nome="voltar" tamanho={17} />
