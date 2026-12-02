@@ -36,5 +36,9 @@ Depois do `deploy`, é só fazer commit e push para o `main`; o GitHub Pages atu
 ## Notas
 
 - As rotas usam `#` (`#/orcamento`) para funcionarem no GitHub Pages sem servidor.
-- Quem está a usar o aparelho (Daniel ou Camila) fica guardado só nesse aparelho, para saber como cumprimentar. Não é uma conta.
+- Quem está a usar o aparelho (Daniel ou Camila) serve só para saber como cumprimentar. Não é uma conta. Cada um tem um link pessoal que dispensa a pergunta "Quem está aí?", mesmo num aparelho novo ou com os dados limpos:
+  - Daniel: `https://danielrovisco.github.io/Casita/?quem=daniel`
+  - Camila: `https://danielrovisco.github.io/Casita/?quem=camila`
+
+  O link manda sobre o que estiver guardado no aparelho. Sem link, o aparelho lembra-se da última escolha.
 - A versão anterior (o orçamento mensal com sincronização) está no histórico do git, no commit `ba0d4ae`. Para a recuperar: `git checkout ba0d4ae`.
