@@ -1,0 +1,99 @@
+/* Todos os movimentos num só sítio. Curvas longas e suaves, nada de saltos. */
+
+@keyframes subir {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes subir-suave {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes nome-entra {
+  from { opacity: 0; transform: translate3d(0, 0.22em, 0); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes desaparecer {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.975); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes sumir {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.985); }
+}
+
+@keyframes capa-entra {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes deriva-a {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-24px, 3px, 0); }
+}
+
+@keyframes deriva-b {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(24px, -3px, 0); }
+}
+
+@keyframes cintila {
+  0%, 100% { opacity: 0.12; }
+  50%      { opacity: 0.8; }
+}
+
+@keyframes pulsar {
+  0%   { box-shadow: 0 0 0 0 rgba(201, 164, 106, 0.5); }
+  70%  { box-shadow: 0 0 0 7px rgba(201, 164, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(201, 164, 106, 0); }
+}
+
+@keyframes respirar {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+
+/*
+  "backwards": o elemento fica escondido durante o atraso e, no fim,
+  volta aos estilos normais (sem filtros nem transformações penduradas).
+*/
+.revelar {
+  animation: subir 1s var(--suave) var(--atraso, 0ms) backwards;
+}
+
+.revelar--suave {
+  animation-name: subir-suave;
+  animation-duration: 1.15s;
+}
+
+.pagina {
+  animation: aparecer 0.45s var(--suave) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

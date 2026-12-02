@@ -1,0 +1,31 @@
+:root {
+  /* pretos quentes, do mais fundo ao mais claro */
+  --preto: #050403;
+  --fundo: #0b0a09;
+  --lateral: #0e0c0a;
+  --superficie: #12100e;
+  --cartao: #151210;
+  --elevado: #1c1814;
+
+  --linha: rgba(236, 224, 203, 0.08);
+  --linha-2: rgba(236, 224, 203, 0.15);
+
+  --texto: #eee7da;
+  --texto-2: #a9a194;
+  --texto-3: #857e72;
+
+  /* ouro champanhe: usado com parcimónia, em fios e detalhes */
+  --ouro: #c9a46a;
+  --ouro-claro: #e4c690;
+  --ouro-escuro: #8e7141;
+
+  --fonte-titulo: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --fonte-ui: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --vai-vem: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --lateral-l: 272px;
+  --seg-t: env(safe-area-inset-top, 0px);
+  --seg-b: env(safe-area-inset-bottom, 0px);
+}

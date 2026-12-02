@@ -1,0 +1,313 @@
+kbd {
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--linha-2);
+  background: rgba(236, 224, 203, 0.03);
+  font: 500 11px/1 var(--fonte-ui);
+  letter-spacing: 0.03em;
+  color: var(--texto-3);
+}
+
+.aneis--respira {
+  animation: respirar 7s var(--vai-vem) infinite alternate;
+}
+
+/* ---------- pesquisa (⌘K) ---------- */
+
+.veu {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(12vh, calc(var(--seg-t) + 16px)) 14px 14px;
+  background: rgba(4, 3, 2, 0.64);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: aparecer 0.3s var(--suave) backwards;
+}
+
+.veu[data-estado='fechado'] {
+  animation: desaparecer 0.24s var(--suave) forwards;
+  pointer-events: none;
+}
+
+.paleta {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(560px, 76dvh);
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #181410, #110e0b);
+  border: 1px solid var(--linha-2);
+  box-shadow:
+    0 40px 90px -20px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 236, 205, 0.05);
+  animation: surgir 0.4s var(--suave) backwards;
+}
+
+.veu[data-estado='fechado'] .paleta {
+  animation: sumir 0.24s var(--suave) forwards;
+}
+
+.paleta__campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid var(--linha);
+  color: var(--texto-3);
+}
+
+.paleta__campo input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 17px; /* 16px ou mais: o iOS não faz zoom ao focar */
+  color: var(--texto);
+}
+
+.paleta__campo input::placeholder {
+  color: var(--texto-3);
+}
+
+/* o campo inteiro é que mostra o foco, não um retângulo solto lá dentro */
+.paleta__campo input:focus-visible {
+  outline: none;
+}
+
+.paleta__campo {
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.paleta__campo:focus-within {
+  color: var(--ouro);
+  border-bottom-color: rgba(201, 164, 106, 0.35);
+}
+
+.paleta__lista {
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.paleta__grupo {
+  padding: 12px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.paleta__item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 13px;
+  cursor: pointer;
+  color: var(--texto-2);
+  transition: background 0.18s, color 0.18s;
+}
+
+.paleta__item[aria-selected='true'] {
+  background: rgba(236, 224, 203, 0.075);
+  color: var(--texto);
+}
+
+.paleta__icone {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 10px;
+  background: rgba(236, 224, 203, 0.045);
+  border: 1px solid var(--linha);
+  color: var(--ouro);
+  transition: border-color 0.2s;
+}
+
+.paleta__item[aria-selected='true'] .paleta__icone {
+  border-color: rgba(201, 164, 106, 0.42);
+}
+
+.paleta__rotulo {
+  flex: 1;
+  font-size: 15.5px;
+}
+
+.paleta__dica {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.paleta__vazio {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--texto-3);
+}
+
+.paleta__vazio em {
+  color: var(--texto-2);
+}
+
+.paleta__rodape {
+  display: flex;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--linha);
+  font-size: 12px;
+  color: var(--texto-3);
+}
+
+.paleta__rodape kbd {
+  margin-right: 4px;
+}
+
+@media (hover: none) {
+  .paleta__rodape,
+  .paleta__campo kbd {
+    display: none;
+  }
+}
+
+/* ---------- primeira vez: quem está aí? ---------- */
+
+.quem-es {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + var(--seg-t)) 24px calc(24px + var(--seg-b));
+  overflow-y: auto;
+  background:
+    radial-gradient(900px 520px at 50% 16%, rgba(201, 164, 106, 0.11), transparent 65%),
+    var(--fundo);
+  text-align: center;
+  animation: aparecer 0.8s var(--suave) backwards;
+}
+
+.quem-es[data-estado='fechado'] {
+  animation: desaparecer 0.65s var(--suave) forwards;
+  pointer-events: none;
+}
+
+.quem-es__miolo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+}
+
+.quem-es__miolo > * {
+  animation: subir 1s var(--suave) backwards;
+}
+
+.quem-es__miolo > :nth-child(1) { animation-delay: 120ms; }
+.quem-es__miolo > :nth-child(2) { animation-delay: 260ms; }
+.quem-es__miolo > :nth-child(3) { animation-delay: 380ms; }
+.quem-es__miolo > :nth-child(4) { animation-delay: 500ms; }
+.quem-es__miolo > :nth-child(5) { animation-delay: 640ms; }
+.quem-es__miolo > :nth-child(6) { animation-delay: 780ms; }
+
+.quem-es__aneis {
+  margin-bottom: 34px;
+  color: var(--ouro);
+}
+
+.quem-es__etiqueta {
+  margin-left: 0.32em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+
+.quem-es__titulo {
+  margin-top: 16px;
+  font: 300 clamp(2.7rem, 9vw, 4rem) / 1.02 var(--fonte-titulo);
+  letter-spacing: -0.035em;
+}
+
+.quem-es__titulo:focus,
+.quem-es__titulo:focus-visible {
+  outline: none;
+}
+
+.quem-es__titulo em {
+  font-style: italic;
+  color: var(--ouro-claro);
+}
+
+.quem-es__texto {
+  margin-top: 14px;
+  font: italic 300 1.2rem / 1.4 var(--fonte-titulo);
+  color: var(--texto-2);
+}
+
+.quem-es__escolhas {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 38px;
+}
+
+.escolha {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 180px;
+  padding: 26px 12px 22px;
+  border-radius: 24px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  transition:
+    transform 0.6s var(--suave),
+    border-color 0.4s,
+    background 0.4s;
+}
+
+.escolha__inicial {
+  font: italic 300 64px / 1 var(--fonte-titulo);
+  color: var(--ouro-claro);
+}
+
+.escolha__nome {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--texto-2);
+}
+
+@media (hover: hover) {
+  .escolha:hover {
+    transform: translateY(-5px);
+    border-color: var(--ouro-escuro);
+    background: var(--elevado);
+  }
+}
+
+.escolha:active {
+  transform: scale(0.97);
+}
+
+.quem-es__nota {
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--texto-3);
+}
