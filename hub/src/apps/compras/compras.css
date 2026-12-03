@@ -1,0 +1,36 @@
+.lista { list-style: none; margin: 0; padding: 0; }
+
+.adicionar { display: flex; gap: 10px; }
+.adicionar .campo { flex: 1; min-width: 0; }
+
+.linha--produto { grid-template-columns: 22px minmax(0, 1fr) 64px 40px; }
+.linha--feito .campo--discreto { text-decoration: line-through; color: var(--texto-fraco); }
+
+.produto__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.produto__dica { padding-left: 11px; font-size: 12.5px; color: var(--texto-fraco); }
+
+.campo--discreto { border-color: transparent; background: transparent; padding-left: 11px; text-overflow: ellipsis; }
+.campo--discreto:focus { background: var(--superficie); }
+.campo--qtd { padding: 9px 4px; text-align: center; }
+
+.linha--preco { grid-template-columns: minmax(0, 1fr) auto 104px; }
+.linha--barato .preco__loja > span:first-child { color: var(--verde); font-weight: 650; }
+.preco__loja { display: flex; flex-direction: column; min-width: 0; }
+.preco__data { font-size: 12px; color: var(--texto-fraco); }
+.preco__data--antigo { color: #F59E0B; }
+
+.etiqueta-verde { font-size: 12.5px; font-weight: 600; color: var(--verde); text-align: right; }
+
+.linha--loja { grid-template-columns: minmax(0, 1fr) auto auto; gap: 18px; }
+.mini { display: block; min-width: 64px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.linha-dados--dupla .linha-dados__label { min-width: 0; }
+.diferenca { display: block; font-size: 12.5px; font-weight: 600; }
+.diferenca--ganha { color: var(--verde); }
+.diferenca--perde { color: var(--vermelho); }
+.valor--destaque { color: var(--ouro-claro); }
+
+.casa-campos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.casa-campos .campo { flex: 1 1 140px; min-width: 0; }
+
+.cartao__topo .btn-secundario { width: auto; flex: none; }

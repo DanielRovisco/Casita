@@ -6,6 +6,9 @@
  */
 
 import { CATEGORIAS_INICIAIS, ESTADO_INICIAL, LEGADO_CATEGORIAS } from '../estado.js'
+import { EXISTE, ORDEM, estampar, fundir, iguais } from '../../../nucleo/sync/fusao.js'
+
+export { estampar, fundir }
 
 export const CAMPOS_SIMPLES = [
   'casa.saldo',
@@ -50,11 +53,8 @@ export const COLECOES = [
   { prefixo: 'categorias', destino: ['categorias'], campos: CAMPOS_CATEGORIA },
 ]
 
-const EXISTE = '@existe'
-const ORDEM = '@ordem'
 
 const clonar = (v) => JSON.parse(JSON.stringify(v))
-const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 const emCaminho = (estado, destino) =>
   destino.length === 1 ? estado[destino[0]] : estado[destino[0]][destino[1]]
@@ -92,48 +92,6 @@ export function achatar(estado) {
   }
 
   return valores
-}
-
-/**
- * Carimba nos registos só os campos que mudaram. Um item removido não
- * desaparece: fica marcado como inexistente, senão outro dispositivo
- * que ainda o tivesse voltava a ressuscitá-lo na fusão seguinte.
- */
-export function estampar(registos, valores, agora) {
-  const novos = { ...registos }
-
-  for (const [chave, valor] of Object.entries(valores)) {
-    if (!novos[chave] || !iguais(novos[chave].v, valor)) {
-      novos[chave] = { v: valor, t: agora }
-    }
-  }
-
-  for (const [chave, registo] of Object.entries(registos)) {
-    if (chave.endsWith(`.${EXISTE}`) && registo.v === true && !(chave in valores)) {
-      novos[chave] = { v: false, t: agora }
-    }
-  }
-
-  return novos
-}
-
-/** Junta dois conjuntos de registos: por campo, vence o carimbo maior. */
-export function fundir(a, b) {
-  const resultado = { ...a }
-
-  for (const [chave, registo] of Object.entries(b)) {
-    const atual = resultado[chave]
-    if (!atual || registo.t > atual.t) {
-      resultado[chave] = registo
-    } else if (registo.t === atual.t && !iguais(registo.v, atual.v)) {
-      // Empate exato: escolhe-se sempre o mesmo lado para os dispositivos convergirem.
-      const x = JSON.stringify(atual.v)
-      const y = JSON.stringify(registo.v)
-      if (y > x) resultado[chave] = registo
-    }
-  }
-
-  return resultado
 }
 
 /** Registos -> estado da interface. */

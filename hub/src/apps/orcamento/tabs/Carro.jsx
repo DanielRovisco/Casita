@@ -1,8 +1,8 @@
 import { COR_CARRO, VERDE, VERMELHO } from '../estado.js'
-import { formatarEuro, formatarNumero, formatarPercentagem } from '../format.js'
+import { formatarEuro, formatarNumero, formatarPercentagem } from '../../../nucleo/formato.js'
 import { carroFimDoMes, diasAteFimDoMes, progresso } from '../calculos.js'
 import { useAgora } from '../useAgora.js'
-import { Barra, LinhaCalculada, LinhaEditavel, ValorEditavel } from '../componentes.jsx'
+import { Barra, LinhaCalculada, LinhaEditavel, ValorEditavel } from '../../../nucleo/componentes.jsx'
 
 export default function Carro({ dados, onChange }) {
   const agora = useAgora()

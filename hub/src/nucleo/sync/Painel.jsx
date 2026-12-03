@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { VERDE, VERMELHO } from '../estado.js'
-import { configCompleta, faltaSoOCodigo } from '../sync/config.js'
+import { configCompleta, faltaSoOCodigo } from './config.js'
 import { FIREBASE } from '../firebase.js'
+
+const VERDE = '#10B981'
+const VERMELHO = '#EF4444'
 
 const ETIQUETAS = {
   desligado: { texto: 'Só neste dispositivo', cor: 'var(--texto-fraco)' },

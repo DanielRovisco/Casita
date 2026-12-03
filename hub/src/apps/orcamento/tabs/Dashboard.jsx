@@ -1,5 +1,5 @@
 import { COR_CARRO, COR_CASA, VERDE, VERMELHO } from '../estado.js'
-import { formatarEuro, formatarPercentagem } from '../format.js'
+import { formatarEuro, formatarPercentagem } from '../../../nucleo/formato.js'
 import {
   carroFimDoMes,
   casaFimDoMes,
@@ -8,7 +8,7 @@ import {
   saldoCasa,
 } from '../calculos.js'
 import { useAgora } from '../useAgora.js'
-import { Barra, LinhaCalculada } from '../componentes.jsx'
+import { Barra, LinhaCalculada } from '../../../nucleo/componentes.jsx'
 
 export default function Dashboard({ estado, onAbrirAba }) {
   const agora = useAgora()

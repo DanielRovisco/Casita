@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CORES_CATEGORIA, VERDE, VERMELHO } from '../estado.js'
-import { formatarEuro, formatarPercentagem, novoId } from '../format.js'
+import { formatarEuro, formatarPercentagem, novoId } from '../../../nucleo/formato.js'
 import { totaisOrcamento } from '../calculos.js'
-import { Barra, LinhaCalculada, ValorEditavel, ValorInput } from '../componentes.jsx'
+import { Barra, LinhaCalculada, ValorEditavel, ValorInput } from '../../../nucleo/componentes.jsx'
 import Donut from '../Donut.jsx'
 
 const NOVA = '@nova'

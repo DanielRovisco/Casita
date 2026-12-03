@@ -21,9 +21,14 @@ async function sha256Hex(texto) {
     .join('')
 }
 
-/** Identificador do documento — derivado do código, nunca o código em si. */
-export async function idDoEspaco(codigo) {
-  const hash = await sha256Hex(`casita:espaco:${codigo}`)
+/**
+ * Identificador do documento — derivado do código, nunca o código em si.
+ * Cada app guarda o seu estado num documento próprio, por isso o "domínio"
+ * entra na derivação. O Orçamento usa o domínio de origem ('espaco'): mudá-lo
+ * mudava o documento e os dados que já estão na nuvem deixavam de aparecer.
+ */
+export async function idDoEspaco(codigo, dominio = 'espaco') {
+  const hash = await sha256Hex(`casita:${dominio}:${codigo}`)
   return `e${hash.slice(0, 31)}`
 }
 

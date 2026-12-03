@@ -2,7 +2,6 @@ import { ABAS, carregarEstado } from '../estado.js'
 import { achatar, estampar } from './registos.js'
 
 const CHAVE = 'casita-v3'
-const CHAVE_ESPACOS = 'casita-espacos-vistos'
 
 /** Cache local: arranque instantâneo e funcionamento sem rede. */
 export function carregarLocal() {
@@ -45,25 +44,4 @@ function sanearRegistos(registos) {
     limpos[chave] = { v: registo.v, t: Number.isFinite(t) ? t : 0 }
   }
   return limpos
-}
-
-/** Um dispositivo que nunca sincronizou com este espaço adota o que lá está. */
-export function jaViuEspaco(espaco) {
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_ESPACOS) || '[]')
-    return Array.isArray(lista) && lista.includes(espaco)
-  } catch {
-    return false
-  }
-}
-
-export function marcarEspacoVisto(espaco) {
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_ESPACOS) || '[]')
-    const nova = Array.isArray(lista) ? lista : []
-    if (!nova.includes(espaco)) nova.push(espaco)
-    localStorage.setItem(CHAVE_ESPACOS, JSON.stringify(nova))
-  } catch {
-    // sem cache, o dispositivo volta a adotar o remoto na próxima ligação
-  }
 }

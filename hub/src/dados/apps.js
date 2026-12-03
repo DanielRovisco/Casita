@@ -16,4 +16,13 @@ export const APPS = [
     estado: 'ativa',
     carregar: () => import('../apps/orcamento/Pagina.jsx'),
   },
+  {
+    id: 'compras',
+    nome: 'Compras',
+    resumo: 'A lista, onde sai mais barato e se compensa a viagem.',
+    icone: 'carrinho',
+    arte: 'linhas',
+    estado: 'ativa',
+    carregar: () => import('../apps/compras/Pagina.jsx'),
+  },
 ]

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatarNumero, parseValor } from './format.js'
+import { formatarNumero, parseValor } from './formato.js'
 
 /** Valor grande/pequeno que vira input ao clicar. */
 export function ValorEditavel({

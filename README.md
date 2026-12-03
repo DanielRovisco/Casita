@@ -13,7 +13,9 @@ hub/                       o código-fonte (React + Vite)
     dados/pessoas.js       quem somos
     paginas/               Início e página de espera de uma app
     componentes/           capa, barra lateral, pesquisa (⌘K), EmSombra…
-    apps/orcamento/        o Orçamento (com o seu próprio CSS, cálculos e sincronização)
+    nucleo/                o que as apps partilham: sincronização, fusão campo a campo, painel, base visual
+    apps/orcamento/        o Orçamento
+    apps/compras/          as Compras: lista, preços, onde comprar, gasóleo
     estilos/               tokens.css tem as cores; movimento.css todas as animações
 index.html, assets/        o site já construído (não se edita à mão)
 ```
@@ -24,7 +26,7 @@ index.html, assets/        o site já construído (não se edita à mão)
 cd hub
 npm install
 npm run dev        # servidor local com recarga automática
-npm test           # testes da fusão campo a campo do Orçamento
+npm test           # fusão campo a campo, ids da sincronização, contas das Compras
 npm run deploy     # constrói e atualiza o site na raiz do repositório
 ```
 
@@ -39,6 +41,15 @@ Depois do `deploy`, é só fazer commit e push para o `main`; o GitHub Pages atu
 ## Orçamento
 
 Casa, carro e o orçamento de cada um. Guarda no aparelho e, se se ligar a sincronização, na nuvem (Firestore), cifrado com um código que só existe nos aparelhos. As alterações juntam-se campo a campo, por isso duas pessoas a mexer ao mesmo tempo não se apagam uma à outra.
+
+## Compras
+
+Lista partilhada, preços por produto e por loja, e a conta de se compensa ir mais longe (combustível e, se quiseres, o teu tempo). Tudo se guarda no aparelho e, com a sincronização ligada, na nuvem, num espaço próprio das Compras (o mesmo código que no Orçamento dá outro documento).
+
+- Os preços escrevem-se à mão, com a data. Nenhuma das três lojas permite ler preços de forma automática: o Continente bloqueia pedidos automáticos, o Auchan proíbe-os no `robots.txt` e o E.Leclerc não mostra preços online.
+- A aba Preços tem um botão "Ver" que abre a pesquisa da loja para o produto (Continente e Auchan; os modelos de endereço estão em `apps/compras/estado.js`).
+- Os quilómetros de cada loja começam em minutos × 0,6 e podem ser corrigidos; o consumo parte de 5,5 L/100 km.
+- Gasóleo: preços oficiais da DGEG, lidos pelo navegador (E.Leclerc, Moeve, BP), com cache de 6 horas. A distância calcula-se no aparelho a partir das coordenadas de casa; não se envia nada sobre ti.
 
 ## Notas
 

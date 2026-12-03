@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cifrar, decifrar, idDoEspaco, temCripto } from './cripto.js'
 import { ConflitoDeEscrita, escreverRemoto, lerRemoto } from './firestore.js'
-import { fundir } from './registos.js'
-import { jaViuEspaco, marcarEspacoVisto } from './armazenamento.js'
+import { fundir } from './fusao.js'
+import { jaViuEspaco, marcarEspacoVisto } from './vistos.js'
 import {
   CONFIG_VAZIA,
   apagarConfig,
@@ -23,7 +23,7 @@ const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b)
  * do documento não tiver mudado entretanto — se mudou, repete com o que há
  * de novo. Nenhuma escrita apaga a do outro.
  */
-export function useSync({ registos, aplicarRemoto, aoSincronizar }) {
+export function useSync({ registos, aplicarRemoto, aoSincronizar, dominio = 'espaco' }) {
   const [config, setConfig] = useState(carregarConfig)
   const [situacao, setSituacao] = useState('desligado')
   const [erro, setErro] = useState('')
@@ -51,7 +51,7 @@ export function useSync({ registos, aplicarRemoto, aoSincronizar }) {
     setSituacao('a-sincronizar')
 
     try {
-      const id = await idDoEspaco(config.codigo)
+      const id = await idDoEspaco(config.codigo, dominio)
       setEspaco(id.slice(1, 7))
 
       for (let tentativa = 0; tentativa < TENTATIVAS; tentativa++) {
@@ -98,7 +98,7 @@ export function useSync({ registos, aplicarRemoto, aoSincronizar }) {
         setTimeout(sincronizar, 150)
       }
     }
-  }, [config, ligado, aplicarRemoto, aoSincronizar])
+  }, [config, ligado, aplicarRemoto, aoSincronizar, dominio])
 
   // Ligação inicial e mudanças de configuração.
   useEffect(() => {

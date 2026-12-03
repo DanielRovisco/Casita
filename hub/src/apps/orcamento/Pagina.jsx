@@ -2,7 +2,7 @@ import Capa from '../../componentes/Capa.jsx'
 import EmSombra from '../../componentes/EmSombra.jsx'
 import Icone from '../../componentes/Icone.jsx'
 import Rodape from '../../componentes/Rodape.jsx'
-import css from './orcamento.css?inline'
+import css from '../../nucleo/app-base.css?inline'
 import Orcamento from './Orcamento.jsx'
 
 const atraso = (ms) => ({ '--atraso': `${ms}ms` })

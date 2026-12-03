@@ -34,6 +34,13 @@ const TRACOS = {
       <path d="M16 14h1.5" />
     </>
   ),
+  carrinho: (
+    <>
+      <path d="M3.5 5h2.2l1.9 9.2a1 1 0 0 0 1 .8h8.1a1 1 0 0 0 1-.8L19 8.5H6.4" />
+      <circle cx="9.5" cy="19" r="1.3" />
+      <circle cx="16.5" cy="19" r="1.3" />
+    </>
+  ),
   mais: <path d="M12 5v14M5 12h14" />,
   seta: <path d="M7.5 16.5 16.5 7.5M8.5 7.5h8v8" />,
   voltar: <path d="M19 12H5.5M11 6.5 5.5 12l5.5 5.5" />,

@@ -1,4 +1,4 @@
-import { novoId } from './format.js'
+import { novoId } from '../../nucleo/formato.js'
 
 export const CHAVE = 'casita-v2'
 export const CHAVE_ANTIGA = 'orcamento-mensal-v1'

@@ -4,12 +4,12 @@ import { mesDe } from './calculos.js'
 import { useAgora } from './useAgora.js'
 import { achatar, estampar, reconstruir } from './sync/registos.js'
 import { carregarLocal, guardarLocal } from './sync/armazenamento.js'
-import { useSync } from './sync/useSync.js'
+import { useSync } from '../../nucleo/sync/useSync.js'
 import Dashboard from './tabs/Dashboard.jsx'
 import Casa from './tabs/Casa.jsx'
 import Carro from './tabs/Carro.jsx'
 import Orcamento from './tabs/Orcamento.jsx'
-import Sincronizacao, { estadoDaSync } from './tabs/Sincronizacao.jsx'
+import Sincronizacao, { estadoDaSync } from '../../nucleo/sync/Painel.jsx'
 
 export default function OrcamentoApp() {
   const [{ aba, registos }, setLocal] = useState(carregarLocal)

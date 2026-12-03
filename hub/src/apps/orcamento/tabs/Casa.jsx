@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { COR_CASA, VERDE, VERMELHO } from '../estado.js'
-import { formatarEuro, formatarNumero, formatarPercentagem } from '../format.js'
+import { formatarEuro, formatarNumero, formatarPercentagem } from '../../../nucleo/formato.js'
 import {
   casaFimDoMes,
   diasAteFimDoMes,
@@ -13,7 +13,7 @@ import {
   saldoCasa,
 } from '../calculos.js'
 import { useAgora } from '../useAgora.js'
-import { Barra, LinhaCalculada, LinhaEditavel, ValorEditavel } from '../componentes.jsx'
+import { Barra, LinhaCalculada, LinhaEditavel, ValorEditavel } from '../../../nucleo/componentes.jsx'
 
 const dataCurta = (instante) =>
   new Date(instante).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })
