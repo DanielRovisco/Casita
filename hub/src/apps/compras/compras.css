@@ -34,3 +34,10 @@
 .casa-campos .campo { flex: 1 1 140px; min-width: 0; }
 
 .cartao__topo .btn-secundario { width: auto; flex: none; }
+
+.adicionar .btn-principal { width: auto; flex: none; margin-top: 0; padding: 12px 22px; }
+.casa-campos .btn-secundario { width: auto; flex: none; margin-top: 0; }
+
+.produto__procurar { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-left: 11px; }
+.produto__procurar a { font-size: 12.5px; font-weight: 600; color: var(--ouro); text-decoration: none; }
+.produto__procurar a:hover { text-decoration: underline; }

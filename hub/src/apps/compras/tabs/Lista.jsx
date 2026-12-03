@@ -43,6 +43,15 @@ export default function Lista({ estado, alterar }) {
             aria-label="Nome do produto"
             onChange={(e) => mudar(p.id, { nome: e.target.value })}
           />
+          {!p.comprado && p.nome.trim() && lojas.some((l) => l.url) && (
+            <span className="produto__procurar">
+              {lojas.filter((l) => l.url).map((l) => (
+                <a key={l.id} href={l.url.replace('{q}', encodeURIComponent(p.nome.trim()))} target="_blank" rel="noopener noreferrer" aria-label={`Procurar ${p.nome} no ${l.nome}`}>
+                  {l.nome} ↗
+                </a>
+              ))}
+            </span>
+          )}
           {r.maisBarato && !p.comprado && (
             <span className="produto__dica">
               {formatarEuro(r.maisBarato.valor)} em {nomeLoja(r.maisBarato.lojaId)}
