@@ -4,19 +4,24 @@ import Capa from '../componentes/Capa.jsx'
 import Icone from '../componentes/Icone.jsx'
 import Rodape from '../componentes/Rodape.jsx'
 import { APPS } from '../dados/apps.js'
-import { OUTRA, PESSOAS } from '../dados/pessoas.js'
+import { PESSOAS } from '../dados/pessoas.js'
 import { useAgora } from '../hooks/useAgora.js'
-import { formatarData, formatarHora, saudacao } from '../lib/texto.js'
+import { formatarDataCurta, formatarHora, saudacao } from '../lib/texto.js'
 
 const atraso = (ms) => ({ '--atraso': `${ms}ms` })
 
-export default function Inicio({ quem, onTrocar }) {
+export default function Inicio({ quem }) {
   const agora = useAgora()
   const pessoa = quem ? PESSOAS[quem] : null
-  const outra = quem ? PESSOAS[OUTRA[quem]] : null
 
   return (
-    <>
+    <div className="inicio">
+      <div className="canto-hora revelar" style={atraso(1000)} aria-label="Data e hora">
+        <span>{formatarDataCurta(agora)}</span>
+        <span className="canto-hora__sep" aria-hidden="true">·</span>
+        <span className="tnum">{formatarHora(agora)}</span>
+      </div>
+
       <Capa migalhas={[{ t: 'Ninho', h: '#/' }, { t: 'Início' }]} />
 
       <div className="miolo">
@@ -43,44 +48,6 @@ export default function Inicio({ quem, onTrocar }) {
           As nossas coisas, num só sítio.
         </p>
 
-        <dl className="props revelar" style={atraso(800)}>
-          <div className="props__linha">
-            <dt>
-              <Icone nome="calendario" tamanho={16} />
-              Hoje
-            </dt>
-            <dd>{formatarData(agora)}</dd>
-          </div>
-          <div className="props__linha">
-            <dt>
-              <Icone nome="relogio" tamanho={16} />
-              Hora
-            </dt>
-            <dd className="tnum">{formatarHora(agora)}</dd>
-          </div>
-          {pessoa && (
-            <div className="props__linha">
-              <dt>
-                <Icone nome="pessoa" tamanho={16} />A usar como
-              </dt>
-              <dd>
-                <button
-                  className="chip-quem"
-                  type="button"
-                  onClick={onTrocar}
-                  aria-label={`A usar como ${pessoa.nome}. Trocar para ${outra.nome}`}
-                >
-                  <span className="avatar avatar--p" aria-hidden="true">
-                    {pessoa.inicial}
-                  </span>
-                  {pessoa.nome}
-                  <Icone nome="trocar" tamanho={15} />
-                </button>
-              </dd>
-            </div>
-          )}
-        </dl>
-
         <section className="apps" aria-labelledby="apps-titulo">
           <div className="apps__cabeca revelar" style={atraso(900)}>
             <h2 id="apps-titulo">Apps</h2>
@@ -95,7 +62,7 @@ export default function Inicio({ quem, onTrocar }) {
 
             <div
               className="vazio revelar"
-              style={atraso(980 + APPS.length * 110)}
+              style={atraso(900 + APPS.length * 90)}
               role="note"
             >
               <Icone nome="mais" tamanho={20} />
@@ -106,6 +73,6 @@ export default function Inicio({ quem, onTrocar }) {
 
         <Rodape />
       </div>
-    </>
+    </div>
   )
 }

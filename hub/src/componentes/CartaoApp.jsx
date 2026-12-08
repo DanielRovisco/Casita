@@ -1,8 +1,7 @@
 import { useRef } from 'react'
-import ArteApp from './ArteApp.jsx'
 import Icone from './Icone.jsx'
 
-export default function CartaoApp({ app, indice, atrasoBase = 980 }) {
+export default function CartaoApp({ app, indice, atrasoBase = 900 }) {
   const ref = useRef(null)
 
   // luz quente que acompanha o rato dentro do cartão
@@ -17,25 +16,23 @@ export default function CartaoApp({ app, indice, atrasoBase = 980 }) {
     <a
       ref={ref}
       className="cartao revelar"
-      style={{ '--atraso': `${atrasoBase + indice * 110}ms` }}
+      style={{ '--atraso': `${atrasoBase + indice * 90}ms` }}
       href={`#/${app.id}`}
       onPointerMove={seguir}
     >
-      <div className="cartao__arte">
-        <ArteApp tipo={app.arte} />
-        <span className="cartao__n tnum">{String(indice + 1).padStart(2, '0')}</span>
-        {app.estado === 'em-breve' && (
-          <span className="estado">
-            <i aria-hidden="true" />
-            Em breve
-          </span>
-        )}
-      </div>
+      <span className="cartao__icone" aria-hidden="true">
+        <Icone nome={app.icone} tamanho={22} />
+      </span>
 
-      <div className="cartao__corpo">
+      <div className="cartao__texto">
         <h3 className="cartao__titulo">
-          <Icone nome={app.icone} tamanho={19} />
           {app.nome}
+          {app.estado === 'em-breve' && (
+            <span className="estado">
+              <i aria-hidden="true" />
+              Em breve
+            </span>
+          )}
         </h3>
         <p className="cartao__resumo">{app.resumo}</p>
       </div>

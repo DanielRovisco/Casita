@@ -1,5 +1,9 @@
 /* ---------- capa ---------- */
 
+.inicio {
+  position: relative;
+}
+
 .capa {
   position: relative;
   isolation: isolate;
@@ -96,6 +100,11 @@
   .migalhas {
     display: none;
   }
+
+  .canto-hora {
+    top: 14px;
+    right: 20px;
+  }
 }
 
 /* ---------- conteúdo ---------- */
@@ -173,67 +182,24 @@
   color: var(--texto-2);
 }
 
-/* ---------- propriedades, como numa base de dados do Notion ---------- */
+/* ---------- data e hora, num canto ---------- */
 
-.props {
-  max-width: 580px;
-  margin-top: 38px;
-  border-top: 1px solid var(--linha);
-}
-
-.props__linha {
-  display: grid;
-  grid-template-columns: minmax(108px, 160px) 1fr;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 6px 2px;
-  border-bottom: 1px solid var(--linha);
-  font-size: 15px;
-}
-
-.props dt {
+.canto-hora {
+  position: absolute;
+  top: 22px;
+  right: clamp(24px, 4vw, 56px);
+  z-index: 3;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-  color: var(--texto-3);
-}
-
-.props dd {
+  gap: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
   color: var(--texto);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
-.chip-quem {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 4px 13px 4px 5px;
-  border-radius: 999px;
-  background: rgba(236, 224, 203, 0.05);
-  border: 1px solid var(--linha);
-  font-size: 14.5px;
-  color: var(--texto);
-  transition: background 0.35s var(--suave), border-color 0.35s, transform 0.5s var(--suave);
-}
-
-.chip-quem .icone {
-  color: var(--texto-3);
-  transition: transform 0.7s var(--suave), color 0.3s;
-}
-
-.chip-quem:hover {
-  background: rgba(236, 224, 203, 0.09);
-  border-color: var(--linha-2);
-}
-
-.chip-quem:hover .icone {
-  color: var(--ouro);
-  transform: rotate(180deg);
-}
-
-.chip-quem:active {
-  transform: scale(0.97);
+.canto-hora__sep {
+  opacity: 0.6;
 }
 
 /* ---------- apps ---------- */
@@ -271,21 +237,24 @@
 .apps__grelha {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
+/* uma linha por app: símbolo, nome e o que é */
 .cartao {
   --mx: 50%;
   --my: 0%;
   position: relative;
   isolation: isolate;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   overflow: hidden;
-  border-radius: 22px;
+  padding: 14px 18px 14px 14px;
+  border-radius: 18px;
   background: var(--cartao);
   border: 1px solid var(--linha);
-  color: var(--ouro);
+  color: var(--texto);
   transition:
     transform 0.6s var(--suave),
     border-color 0.4s,
@@ -296,58 +265,40 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: radial-gradient(340px circle at var(--mx) var(--my), rgba(201, 164, 106, 0.13), transparent 62%);
+  z-index: -1;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(201, 164, 106, 0.12), transparent 62%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.5s var(--suave);
 }
 
-.cartao__arte {
-  position: relative;
-  height: 132px;
-  background: linear-gradient(180deg, #1a1510, var(--cartao));
-  border-bottom: 1px solid var(--linha);
-}
-
-.arte {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.arte__aneis {
-  transform-origin: 214px 96px;
-  transition: transform 1.3s var(--suave);
-}
-
-.cartao__n {
-  position: absolute;
-  top: 14px;
-  left: 18px;
-  font: italic 340 15px / 1 var(--fonte-titulo);
+.cartao__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   color: var(--ouro);
+  background: linear-gradient(150deg, #221d15, #120f0c);
+  border: 1px solid var(--linha-2);
+}
+
+.cartao__texto {
+  flex: 1;
+  min-width: 0;
 }
 
 .estado {
-  position: absolute;
-  top: 12px;
-  right: 14px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 11px 5px 10px;
-  border-radius: 999px;
-  background: rgba(11, 10, 9, 0.62);
-  border: 1px solid var(--linha-2);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  font-size: 10.5px;
-  font-weight: 600;
+  gap: 6px;
+  margin-left: 10px;
+  font: 600 10px / 1 var(--fonte-ui);
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--texto-2);
+  color: var(--texto-3);
+  vertical-align: middle;
 }
 
 .estado i {
@@ -359,64 +310,43 @@
 }
 
 .estado--solto {
-  position: static;
   display: flex;
   width: fit-content;
-  margin-top: 36px;
-}
-
-.cartao__corpo {
-  padding: 18px 20px 24px;
-  color: var(--texto);
+  margin: 36px 0 0;
 }
 
 .cartao__titulo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 380 1.45rem / 1.1 var(--fonte-titulo);
+  font: 380 1.25rem / 1.15 var(--fonte-titulo);
   letter-spacing: -0.02em;
 }
 
-.cartao__titulo .icone {
-  color: var(--ouro);
-}
-
 .cartao__resumo {
-  max-width: 30ch;
-  margin-top: 10px;
-  font-size: 14.5px;
-  line-height: 1.5;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.4;
   color: var(--texto-2);
 }
 
 .cartao__seta {
-  position: absolute;
-  right: 18px;
-  bottom: 20px;
-  z-index: 2;
+  flex: none;
   color: var(--texto-3);
   transition: transform 0.5s var(--suave), color 0.3s;
 }
 
 @media (hover: hover) {
   .cartao:hover {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
     border-color: var(--linha-2);
-    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.85);
   }
 
   .cartao:hover::before {
     opacity: 1;
   }
 
-  .cartao:hover .arte__aneis {
-    transform: scale(1.06);
-  }
-
   .cartao:hover .cartao__seta {
     color: var(--ouro);
-    transform: translate(3px, -3px);
+    transform: translate(2px, -2px);
   }
 }
 
@@ -429,10 +359,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 232px;
-  padding: 24px;
-  border-radius: 22px;
+  gap: 4px;
+  min-height: 76px;
+  padding: 14px;
+  border-radius: 18px;
   border: 1px dashed var(--linha-2);
   text-align: center;
   color: var(--texto-3);
@@ -506,12 +436,4 @@
 }
 
 @media (max-width: 639px) {
-  .props__linha {
-    grid-template-columns: 124px 1fr;
-    gap: 8px;
-  }
-
-  .vazio {
-    min-height: 148px;
-  }
 }

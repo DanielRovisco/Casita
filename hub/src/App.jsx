@@ -105,7 +105,7 @@ export default function App() {
           <BarraTopo onMenu={() => setMenu(true)} onPesquisar={abrirPaleta} />
 
           <main key={rota} className="pagina">
-            {rota === '/' && <Inicio quem={quem} onTrocar={trocar} />}
+            {rota === '/' && <Inicio quem={quem} />}
             {app && PaginaDaApp && (
               <Suspense fallback={null}>
                 <PaginaDaApp app={app} />

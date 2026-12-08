@@ -4,6 +4,8 @@ const dataLonga = new Intl.DateTimeFormat('pt-PT', {
   month: 'long',
 })
 
+const dataCurta = new Intl.DateTimeFormat('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })
+
 const hora = new Intl.DateTimeFormat('pt-PT', {
   hour: '2-digit',
   minute: '2-digit',
@@ -13,6 +15,7 @@ const hora = new Intl.DateTimeFormat('pt-PT', {
 const maiuscula = (texto) => texto.charAt(0).toLocaleUpperCase('pt-PT') + texto.slice(1)
 
 export const formatarData = (data) => maiuscula(dataLonga.format(data))
+export const formatarDataCurta = (data) => dataCurta.format(data).replace(/\./g, '')
 export const formatarHora = (data) => hora.format(data)
 
 export function saudacao(data) {
