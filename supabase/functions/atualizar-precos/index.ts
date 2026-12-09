@@ -1,8 +1,19 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { analisarProduto, buscarPagina, dadosDoEndereco, lerSitemap, LOJA, SITEMAPS } from './auchan.js'
+import * as auchan from './auchan.js'
+import * as lidl from './lidl.js'
+
+// Uma loja = um módulo com SITEMAPS, dadosDoEndereco e analisarProduto.
+const LOJAS: Record<string, any> = { auchan, lidl }
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const ATRASO_MS = 1500 // um pedido a cada 1,5 s
+
+async function buscarXml(url: string): Promise<string> {
+  const r = await fetch(url, { headers: { 'User-Agent': auchan.USER_AGENT }, signal: AbortSignal.timeout(30000) })
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  if (url.endsWith('.gz')) return await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).text()
+  return await r.text()
+}
 
 Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
@@ -15,33 +26,41 @@ Deno.serve(async (req) => {
 
   // Quais os produtos que existem (semanal). Não toca em nomes nem EAN já conhecidos.
   if (acao === 'indexar') {
-    let total = 0
-    for (const sitemap of SITEMAPS) {
-      const xml = await buscarPagina(sitemap)
-      const linhas = lerSitemap(xml)
-        .map((url: string) => ({ url, d: dadosDoEndereco(url) }))
-        .filter((x: { d: unknown }) => x.d)
-        .map(({ url, d }: { url: string; d: { sku: string; nome: string } }) => ({
-          store_id: LOJA, sku: d.sku, url, name: d.nome,
-        }))
-      for (let i = 0; i < linhas.length; i += 1000) {
-        const { error } = await sb.from('store_products').upsert(linhas.slice(i, i + 1000), {
-          onConflict: 'store_id,sku', ignoreDuplicates: true,
-        })
-        if (error) return Response.json({ erro: error.message, total }, { status: 500 })
+    const totais: Record<string, number> = {}
+    for (const [id, loja] of Object.entries(LOJAS)) {
+      totais[id] = 0
+      try {
+        for (const sitemap of loja.SITEMAPS) {
+          const linhas = auchan.lerSitemap(await buscarXml(sitemap))
+            .map((url: string) => ({ url, d: loja.dadosDoEndereco(url) }))
+            .filter((x: { d: unknown }) => x.d)
+            .map(({ url, d }: { url: string; d: { sku: string; nome: string } }) => ({
+              store_id: id, sku: d.sku, url, name: d.nome,
+            }))
+          for (let i = 0; i < linhas.length; i += 1000) {
+            const { error } = await sb.from('store_products').upsert(linhas.slice(i, i + 1000), {
+              onConflict: 'store_id,sku', ignoreDuplicates: true,
+            })
+            if (error) throw new Error(error.message)
+          }
+          totais[id] += linhas.length
+          await espera(ATRASO_MS)
+        }
+      } catch (e) {
+        // uma loja em baixo não impede as outras
+        totais[id] = -1
       }
-      total += linhas.length
-      await espera(ATRASO_MS)
     }
-    return Response.json({ acao, total })
+    return Response.json({ acao, totais })
   }
 
   // Preços de hoje, só dos produtos vigiados (os das listas e favoritos).
   if (acao === 'precos') {
     const { data: lista, error } = await sb
       .from('store_products')
-      .select('id, url, last_price, last_list_price, last_seen, fetch_failures')
-      .eq('store_id', LOJA).eq('watched', true)
+      .select('id, store_id, url, last_price, last_list_price, last_seen, fetch_failures')
+      .eq('watched', true)
+      .in('store_id', Object.keys(LOJAS))
       .order('last_seen', { ascending: true, nullsFirst: true })
       .limit(Math.min(Number(limite) || 40, 60))
     if (error) return Response.json({ erro: error.message }, { status: 500 })
@@ -50,7 +69,7 @@ Deno.serve(async (req) => {
     for (const sp of lista ?? []) {
       await espera(ATRASO_MS)
       try {
-        const p = analisarProduto(await buscarPagina(sp.url), sp.url)
+        const p = LOJAS[sp.store_id].analisarProduto(await auchan.buscarPagina(sp.url), sp.url)
         if (!p) throw new Error('sem preço na página')
         const agora = new Date().toISOString()
         await sb.from('store_products').update({

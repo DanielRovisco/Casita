@@ -95,7 +95,7 @@ export default function ComprasApp() {
 
       <main className="conteudo">
         {painelSync && <Sincronizacao sync={sync} onFechar={() => setPainelSync(false)} />}
-        {!painelSync && aba === 'inteligente' && <Inteligente />}
+        {!painelSync && aba === 'inteligente' && <Inteligente definicoes={estado.definicoes} />}
         {!painelSync && aba === 'lista' && <Lista {...comum} />}
         {!painelSync && aba === 'precos' && <Precos {...comum} />}
         {!painelSync && aba === 'onde' && <Onde {...comum} />}

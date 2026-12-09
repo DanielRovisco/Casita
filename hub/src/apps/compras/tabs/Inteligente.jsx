@@ -1,11 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { carregarConfig } from '../../../nucleo/sync/config.js'
 import { chamar } from '../../../nucleo/supabase.js'
 import { formatarEuro } from '../../../nucleo/formato.js'
+import { ValorEditavel } from '../../../nucleo/componentes.jsx'
+import { formatarSimples } from '../formato.js'
 import { normalizarLinha } from '../linha.js'
+import { otimizarCesto } from '../cesto.js'
 
 const CACHE = 'ninho:compras:inteligente'
-const LOJAS = { auchan: 'Auchan', pingodoce: 'Pingo Doce', continente: 'Continente' }
+const LOJAS = { auchan: 'Auchan', lidl: 'Lidl', pingodoce: 'Pingo Doce', continente: 'Continente' }
+
+const CHAVE_CESTO = 'ninho:compras:cesto'
+const CESTO_INICIAL = {
+  minimoExtra: 3,
+  lojas: { auchan: { minutos: 30, km: 18 }, lidl: { minutos: 15, km: 9 } },
+}
+
+const lerCesto = () => {
+  try {
+    const c = JSON.parse(localStorage.getItem(CHAVE_CESTO))
+    const n = (v, d) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d)
+    return {
+      minimoExtra: n(c?.minimoExtra, CESTO_INICIAL.minimoExtra),
+      lojas: Object.fromEntries(
+        Object.entries(CESTO_INICIAL.lojas).map(([id, d]) => [id, { minutos: n(c?.lojas?.[id]?.minutos, d.minutos), km: n(c?.lojas?.[id]?.km, d.km) }])
+      ),
+    }
+  } catch {
+    return CESTO_INICIAL
+  }
+}
 
 const lerCache = () => {
   try {
@@ -40,7 +64,7 @@ function Opcao({ o, destaque }) {
   )
 }
 
-export default function Inteligente() {
+export default function Inteligente({ definicoes }) {
   const codigo = carregarConfig().codigo.trim()
   const [itens, setItens] = useState(lerCache)
   const [texto, setTexto] = useState('')
@@ -48,6 +72,32 @@ export default function Inteligente() {
   const [aCarregar, setACarregar] = useState(false)
   const ativo = useRef(true)
   const aMudar = useRef(0)
+  const [vista, setVista] = useState('itens')
+  const [cesto, setCesto] = useState(lerCesto)
+
+  const mudarCesto = (seguinte) => {
+    setCesto(seguinte)
+    try {
+      localStorage.setItem(CHAVE_CESTO, JSON.stringify(seguinte))
+    } catch {
+      // sem armazenamento: vale só nesta sessão
+    }
+  }
+
+  const plano = useMemo(
+    () =>
+      otimizarCesto(
+        itens,
+        Object.fromEntries(Object.entries(cesto.lojas).map(([id, l]) => [id, { nome: LOJAS[id], ...l }])),
+        {
+          consumo: definicoes.consumo,
+          precoGasoleo: definicoes.precoGasoleo,
+          valorHora: definicoes.valorHora,
+          minimoExtra: cesto.minimoExtra,
+        }
+      ),
+    [itens, cesto, definicoes]
+  )
 
   const atualizar = useCallback(async () => {
     // enquanto há uma alteração a caminho, uma leitura antiga não pode desfazê-la
@@ -178,6 +228,69 @@ export default function Inteligente() {
         </div>
         {erro && <p className="erro">{erro}</p>}
       </form>
+
+      {plano.melhor && plano.melhor.linhas.some((l) => !l.semPreco) && (
+        <section className="cartao">
+          <p className="cartao__etiqueta">Melhor plano</p>
+          <div className="valor-grande valor-grande--medio">
+            {plano.melhor.lojas.length === 1
+              ? `Tudo no ${LOJAS[plano.melhor.lojas[0]]}`
+              : `Divide por ${plano.melhor.lojas.map((id) => LOJAS[id]).join(' e ')}`}
+          </div>
+          <p className="nota">
+            {plano.poupanca > 0.005
+              ? `Poupas ${formatarEuro(plano.poupanca)} face a ir só ao mais perto, já contando as viagens.`
+              : 'Ir a mais lojas não compensa.'}
+          </p>
+          <div className="linha-dados"><span className="linha-dados__label">Produtos</span><span className="linha-dados__valor">{formatarEuro(plano.melhor.produtos)}</span></div>
+          <div className="linha-dados"><span className="linha-dados__label">Viagens</span><span className="linha-dados__valor">{formatarEuro(plano.melhor.viagens)}</span></div>
+          <div className="linha-dados"><span className="linha-dados__label">Total</span><span className="linha-dados__valor">{formatarEuro(plano.melhor.total)}</span></div>
+          {plano.semPreco.length > 0 && <p className="nota">{plano.semPreco.length} sem preço, fora da conta.</p>}
+          {plano.aproximados > 0 && <p className="nota">{plano.aproximados} sem opção nestas lojas, contado ao preço mais alto conhecido.</p>}
+          <div className="vistas" role="tablist" aria-label="Vista da lista">
+            <button type="button" role="tab" aria-selected={vista === 'itens'} className={`vistas__btn${vista === 'itens' ? ' vistas__btn--ativo' : ''}`} onClick={() => setVista('itens')}>Por item</button>
+            <button type="button" role="tab" aria-selected={vista === 'loja'} className={`vistas__btn${vista === 'loja' ? ' vistas__btn--ativo' : ''}`} onClick={() => setVista('loja')}>Por loja</button>
+          </div>
+        </section>
+      )}
+
+      {vista === 'loja' && plano.melhor && plano.porLoja.map((l) => (
+        <section className="cartao" key={l.id}>
+          <div className="cartao__topo">
+            <h2 className="cartao__titulo">{l.loja}</h2>
+            <span className="cartao__total">{formatarEuro(l.total)}</span>
+          </div>
+          <ul className="lista">
+            {l.linhas.map(({ item, opcao, custo }) => (
+              <li key={item.id} className="linha-dados linha-dados--dupla">
+                <span className="linha-dados__label">
+                  {item.nome}{Number(item.qtd) > 1 ? ` × ${Number(item.qtd)}` : ''}
+                  <span className="linha-dados__nota"> {opcao.produto.toLowerCase()}</span>
+                </span>
+                <span className="linha-dados__valor">{formatarEuro(custo)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="nota">Viagem de {formatarEuro(l.viagem)}.</p>
+        </section>
+      ))}
+
+      {vista === 'loja' && plano.melhor && (
+        <section className="cartao">
+          <h2 className="cartao__titulo cartao__titulo--solo">Distâncias</h2>
+          <ul className="lista">
+            {Object.entries(cesto.lojas).map(([id, l]) => (
+              <li key={id} className="linha linha--loja">
+                <span>{LOJAS[id]}</span>
+                <span className="mini"><ValorEditavel valor={l.minutos} formatar={formatarSimples} sufixo=" min" ariaLabel={`Minutos até ${LOJAS[id]}`} onChange={(v) => mudarCesto({ ...cesto, lojas: { ...cesto.lojas, [id]: { ...l, minutos: v } } })} /></span>
+                <span className="mini"><ValorEditavel valor={l.km} formatar={formatarSimples} sufixo=" km" ariaLabel={`Quilómetros até ${LOJAS[id]}`} onChange={(v) => mudarCesto({ ...cesto, lojas: { ...cesto.lojas, [id]: { ...l, km: v } } })} /></span>
+              </li>
+            ))}
+          </ul>
+          <hr className="separador" />
+          <div className="linha-dados"><span className="linha-dados__label">Mínimo por loja a mais</span><span className="linha-dados__valor"><ValorEditavel valor={cesto.minimoExtra} formatar={formatarEuro} ariaLabel="Custo mínimo por loja a mais" onChange={(v) => mudarCesto({ ...cesto, minimoExtra: v })} /></span></div>
+        </section>
+      )}
 
       <section className="cartao">
         <div className="cartao__topo">

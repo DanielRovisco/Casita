@@ -59,3 +59,7 @@
 .opcao__preco small { display: block; font-weight: 500; color: var(--texto-fraco); }
 .opcao__nota { grid-column: 1 / -1; font-size: 12px; color: var(--texto-fraco); }
 .opcao__nota--promo { color: var(--verde); }
+
+.vistas { display: flex; gap: 6px; margin-top: 14px; padding: 4px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
+.vistas__btn { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--texto-suave); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.vistas__btn--ativo { background: var(--elevado); color: var(--texto); }

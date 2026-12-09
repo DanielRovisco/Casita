@@ -60,7 +60,9 @@ A aba Lista das Compras fala com um projeto Supabase (`supabase/`): escreves "le
 - **Risco:** ler páginas de lojas pode ir contra os termos de uso. Está documentado e assumido; se uma loja pedir para parar, desliga-se o adaptador. Uma falha nunca parte a app: o preço antigo continua visível, marcado como "por confirmar".
 - **Migrações:** `supabase/migrations/`, por ordem. O segredo que autoriza o agendamento nasce no Vault da base de dados e nunca sai de lá.
 - **Acrescentar uma loja:** um módulo como `supabase/functions/atualizar-precos/auchan.js` (`lerSitemap`, `analisarProduto`, `buscarPagina`), com testes em `supabase/testes/`, e ligá-lo em `index.ts`.
-- **Estado:** Auchan feito. Continente (bloqueado) e Pingo Doce (preço fora da página estática) sem fonte. Faltam o otimizador de cesto, os recorrentes, os alertas e a ligação ao orçamento.
+- **Lojas:** Auchan e Lidl. O Lidl só tem cerca de 280 produtos online e os preços podem não ser os da loja física; o Pingo Doce não mostra preços em páginas de produto; o Continente bloqueia pedidos automáticos. Sem fonte, ficam de fora.
+- **Otimizador:** compara "tudo numa loja" com dividir, contando a viagem de cada loja e um custo mínimo por loja a mais (3 € por omissão), para não sugerir deslocações por poupanças pequenas. Compara ao mesmo tamanho de referência (o do mais barato por unidade). Itens sem opção numa loja contam ao preço mais alto conhecido e ficam assinalados.
+- **Falta:** recorrentes, alertas, ligação ao orçamento, IA no matching.
 
 ## Notas
 
