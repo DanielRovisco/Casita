@@ -51,6 +51,17 @@ Lista partilhada, preços por produto e por loja, e a conta de se compensa ir ma
 - Os quilómetros de cada loja começam em minutos × 0,6 e podem ser corrigidos; o consumo parte de 5,5 L/100 km.
 - Gasóleo: preços oficiais da DGEG, lidos pelo navegador (E.Leclerc, Moeve, BP), com cache de 6 horas. A distância calcula-se no aparelho a partir das coordenadas de casa; não se envia nada sobre ti.
 
+## Compras inteligentes (Supabase)
+
+A aba Lista das Compras fala com um projeto Supabase (`supabase/`): escreves "leite meio gordo 6x", o texto normaliza-se, procuram-se candidatos no catálogo do Auchan e mostra-se o mais barato por unidade (€/L, €/kg, €/un) e a alternativa seguinte, com promoção e a data do preço. As abas Manual, Preços e Onde comprar continuam a servir para lojas sem fonte automática.
+
+- **Acesso:** sem contas. O código de sincronização (mínimo 8 caracteres) identifica o casal; as tabelas estão fechadas (RLS) e só se lhes chega pelas funções `lista_*`, que exigem o código. A chave do site é a "publishable", pública por definição.
+- **Recolha de preços:** a função `atualizar-precos` lê as páginas de produto do Auchan (preço e EAN vêm nos dados estruturados). Todos os dias às 06:00 UTC atualiza só os produtos vigiados (os que aparecem na lista); ao domingo reindexa o catálogo pelo sitemap. Um pedido a cada 1,5 s, com `User-Agent` identificável, só em páginas que o `robots.txt` permite.
+- **Risco:** ler páginas de lojas pode ir contra os termos de uso. Está documentado e assumido; se uma loja pedir para parar, desliga-se o adaptador. Uma falha nunca parte a app: o preço antigo continua visível, marcado como "por confirmar".
+- **Migrações:** `supabase/migrations/`, por ordem. O segredo que autoriza o agendamento nasce no Vault da base de dados e nunca sai de lá.
+- **Acrescentar uma loja:** um módulo como `supabase/functions/atualizar-precos/auchan.js` (`lerSitemap`, `analisarProduto`, `buscarPagina`), com testes em `supabase/testes/`, e ligá-lo em `index.ts`.
+- **Estado:** Auchan feito. Continente (bloqueado) e Pingo Doce (preço fora da página estática) sem fonte. Faltam o otimizador de cesto, os recorrentes, os alertas e a ligação ao orçamento.
+
 ## Notas
 
 - As rotas usam `#` (`#/orcamento`) para funcionarem no GitHub Pages sem servidor.

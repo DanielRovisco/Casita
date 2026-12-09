@@ -4,6 +4,7 @@ import Sincronizacao, { estadoDaSync } from '../../nucleo/sync/Painel.jsx'
 import { ABAS, DOMINIO, carregarLocal, guardarLocal, modelo } from './estado.js'
 import { compararPlanos } from './calculos.js'
 import Lista from './tabs/Lista.jsx'
+import Inteligente from './tabs/Inteligente.jsx'
 import Precos from './tabs/Precos.jsx'
 import Onde from './tabs/Onde.jsx'
 import Gasoleo from './tabs/Gasoleo.jsx'
@@ -94,6 +95,7 @@ export default function ComprasApp() {
 
       <main className="conteudo">
         {painelSync && <Sincronizacao sync={sync} onFechar={() => setPainelSync(false)} />}
+        {!painelSync && aba === 'inteligente' && <Inteligente />}
         {!painelSync && aba === 'lista' && <Lista {...comum} />}
         {!painelSync && aba === 'precos' && <Precos {...comum} />}
         {!painelSync && aba === 'onde' && <Onde {...comum} />}

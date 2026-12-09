@@ -5,7 +5,8 @@ export const DOMINIO = 'compras'
 const CHAVE = 'ninho:compras:v1'
 
 export const ABAS = [
-  { id: 'lista', nome: 'Lista' },
+  { id: 'inteligente', nome: 'Lista' },
+  { id: 'lista', nome: 'Manual' },
   { id: 'precos', nome: 'Preços' },
   { id: 'onde', nome: 'Onde comprar' },
   { id: 'gasoleo', nome: 'Gasóleo' },
@@ -49,14 +50,14 @@ export function carregarLocal() {
     const d = JSON.parse(localStorage.getItem(CHAVE))
     if (d && typeof d.registos === 'object' && d.registos) {
       return {
-        aba: ABAS.some((a) => a.id === d.aba) ? d.aba : 'lista',
+        aba: ABAS.some((a) => a.id === d.aba) ? d.aba : 'inteligente',
         registos: sanearRegistos(d.registos),
       }
     }
   } catch {
     // dados corrompidos: recomeça do que nasce de origem
   }
-  return { aba: 'lista', registos: modelo.registosIniciais() }
+  return { aba: 'inteligente', registos: modelo.registosIniciais() }
 }
 
 export function guardarLocal(dados) {

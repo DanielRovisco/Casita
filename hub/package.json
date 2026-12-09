@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && rm -rf ../assets ../index.html ../favicon.svg ../apple-touch-icon.png && cp -r dist/. ..",
-    "test": "node src/apps/orcamento/testes/merge.test.mjs && node src/nucleo/testes/id.test.mjs && node src/apps/compras/testes/calculos.test.mjs && node ../supabase/testes/auchan.test.mjs"
+    "test": "node src/apps/orcamento/testes/merge.test.mjs && node src/nucleo/testes/id.test.mjs && node src/apps/compras/testes/calculos.test.mjs && node src/apps/compras/testes/linha.test.mjs && node ../supabase/testes/auchan.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.2.0",
