@@ -62,7 +62,10 @@ A aba Lista das Compras fala com um projeto Supabase (`supabase/`): escreves "le
 - **Acrescentar uma loja:** um módulo como `supabase/functions/atualizar-precos/auchan.js` (`lerSitemap`, `analisarProduto`, `buscarPagina`), com testes em `supabase/testes/`, e ligá-lo em `index.ts`.
 - **Lojas:** Auchan e Lidl. O Lidl só tem cerca de 280 produtos online e os preços podem não ser os da loja física; o Pingo Doce não mostra preços em páginas de produto; o Continente bloqueia pedidos automáticos. Sem fonte, ficam de fora.
 - **Otimizador:** compara "tudo numa loja" com dividir, contando a viagem de cada loja e um custo mínimo por loja a mais (3 € por omissão), para não sugerir deslocações por poupanças pequenas. Compara ao mesmo tamanho de referência (o do mais barato por unidade). Itens sem opção numa loja contam ao preço mais alto conhecido e ficam assinalados.
-- **Falta:** recorrentes, alertas, ligação ao orçamento, IA no matching.
+- **Recorrentes:** cada compra fica no histórico (`purchase_history`); o que se repete e já está na hora (a partir de 80% do intervalo habitual, com pelo menos 2 compras) aparece em "Já deve estar a acabar".
+- **Preço-alvo:** em cada item, "Avisar abaixo de X €". Quando o mais barato desce até lá, o item e um cartão no topo avisam. O aviso é dentro da app: não há notificações no telemóvel.
+- **Orçamento:** "Pôr X € no Orçamento" cria no orçamento de quem está a usar (Daniel ou Camila) uma despesa "Compras (lista)" na categoria Supermercado, por confirmar. Carregar outra vez atualiza o valor em vez de somar.
+- **Falta:** IA no matching (precisa de uma chave), notificações, tempo real entre telemóveis, limite de tentativas no código.
 
 ## Notas
 

@@ -6,6 +6,7 @@ import { ValorEditavel } from '../../../nucleo/componentes.jsx'
 import { formatarSimples } from '../formato.js'
 import { normalizarLinha } from '../linha.js'
 import { otimizarCesto } from '../cesto.js'
+import { pessoaAtual, porNoOrcamento } from '../orcamento.js'
 
 const CACHE = 'ninho:compras:inteligente'
 const LOJAS = { auchan: 'Auchan', lidl: 'Lidl', pingodoce: 'Pingo Doce', continente: 'Continente' }
@@ -73,6 +74,8 @@ export default function Inteligente({ definicoes }) {
   const ativo = useRef(true)
   const aMudar = useRef(0)
   const [vista, setVista] = useState('itens')
+  const [sugestoes, setSugestoes] = useState([])
+  const [aviso, setAviso] = useState('')
   const [cesto, setCesto] = useState(lerCesto)
 
   const mudarCesto = (seguinte) => {
@@ -106,6 +109,9 @@ export default function Inteligente({ definicoes }) {
       const lista = await chamar('lista_comparar', { p_codigo: codigo })
       if (!ativo.current) return
       setItens(lista)
+      chamar('lista_sugestoes', { p_codigo: codigo })
+        .then((s) => ativo.current && setSugestoes(Array.isArray(s) ? s : []))
+        .catch(() => {})
       setErro('')
       try {
         localStorage.setItem(CACHE, JSON.stringify(lista))
@@ -171,11 +177,25 @@ export default function Inteligente({ definicoes }) {
     correr('lista_atualizar', { p_id: item.id, p_estado: comprado ? 'comprado' : 'pendente' })
   }
 
+  const noOrcamento = () => {
+    const quem = pessoaAtual()
+    const feito = porNoOrcamento(plano.melhor.produtos, quem)
+    setAviso(feito ? `Ficou no orçamento ${quem === 'camila' ? 'da Camila' : 'do Daniel'}, por confirmar.` : 'Sem valor para pôr no orçamento.')
+  }
+
   const remover = (item) => {
     setItens((l) => l.filter((x) => x.id !== item.id))
     if (!String(item.id).startsWith('novo-')) correr('lista_remover', { p_id: item.id })
   }
 
+  const abaixoDoAlvo = (item) => {
+    return Boolean(item.alvo) && item.estado !== 'comprado' && (item.opcoes ?? []).some((o) => Number(o.preco) > 0 && Number(o.preco) <= Number(item.alvo))
+  }
+
+  const definirAlvo = (item, valor) =>
+    correr('lista_atualizar', valor > 0 ? { p_id: item.id, p_alvo: valor } : { p_id: item.id, p_limpar_alvo: true })
+
+  const alertas = itens.filter(abaixoDoAlvo)
   const pendentes = itens.filter((i) => i.estado !== 'comprado')
   const comprados = itens.filter((i) => i.estado === 'comprado')
 
@@ -208,6 +228,13 @@ export default function Inteligente({ definicoes }) {
           ) : (
             <p className="item__sem">A procurar preços…</p>
           ))}
+        {item.estado !== 'comprado' && (
+          <div className="item__alvo">
+            <span>Avisar abaixo de</span>
+            <ValorEditavel valor={Number(item.alvo) || 0} formatar={(v) => (v > 0 ? formatarEuro(v) : '—')} ariaLabel={`Preço-alvo de ${item.nome}`} onChange={(v) => definirAlvo(item, v)} />
+            {abaixoDoAlvo(item) && <b className="item__alerta">abaixo do alvo</b>}
+          </div>
+        )}
       </li>
     )
   }
@@ -229,6 +256,37 @@ export default function Inteligente({ definicoes }) {
         {erro && <p className="erro">{erro}</p>}
       </form>
 
+      {alertas.length > 0 && (
+        <section className="cartao cartao--alerta">
+          <p className="cartao__etiqueta">Abaixo do preço-alvo</p>
+          <ul className="lista">
+            {alertas.map((i) => {
+              const o = i.opcoes.filter((x) => Number(x.preco) > 0).sort((a, b) => a.preco - b.preco)[0]
+              return (
+                <li key={i.id} className="linha-dados linha-dados--dupla">
+                  <span className="linha-dados__label">{i.nome}<span className="linha-dados__nota"> {LOJAS[o.loja] ?? o.loja}</span></span>
+                  <span className="linha-dados__valor">{formatarEuro(o.preco)}<small className="alvo-ref"> alvo {formatarEuro(i.alvo)}</small></span>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {sugestoes.length > 0 && (
+        <section className="cartao">
+          <p className="cartao__etiqueta">Já deve estar a acabar</p>
+          <div className="sugestoes">
+            {sugestoes.map((s) => (
+              <button key={s.nome} type="button" className="sugestao" onClick={() => correr('lista_juntar', { p_texto: s.nome, p_qtd: 1, p_nome: s.nome })}>
+                + {s.nome}
+                <small>a cada {formatarSimples(s.intervalo_dias)} dias</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {plano.melhor && plano.melhor.linhas.some((l) => !l.semPreco) && (
         <section className="cartao">
           <p className="cartao__etiqueta">Melhor plano</p>
@@ -247,6 +305,10 @@ export default function Inteligente({ definicoes }) {
           <div className="linha-dados"><span className="linha-dados__label">Total</span><span className="linha-dados__valor">{formatarEuro(plano.melhor.total)}</span></div>
           {plano.semPreco.length > 0 && <p className="nota">{plano.semPreco.length} sem preço, fora da conta.</p>}
           {plano.aproximados > 0 && <p className="nota">{plano.aproximados} sem opção nestas lojas, contado ao preço mais alto conhecido.</p>}
+          <button className="btn-secundario" type="button" onClick={noOrcamento}>
+            Pôr {formatarEuro(plano.melhor.produtos)} no Orçamento
+          </button>
+          {aviso && <p className="nota">{aviso}</p>}
           <div className="vistas" role="tablist" aria-label="Vista da lista">
             <button type="button" role="tab" aria-selected={vista === 'itens'} className={`vistas__btn${vista === 'itens' ? ' vistas__btn--ativo' : ''}`} onClick={() => setVista('itens')}>Por item</button>
             <button type="button" role="tab" aria-selected={vista === 'loja'} className={`vistas__btn${vista === 'loja' ? ' vistas__btn--ativo' : ''}`} onClick={() => setVista('loja')}>Por loja</button>
