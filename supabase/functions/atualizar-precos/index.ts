@@ -5,12 +5,13 @@ const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const ATRASO_MS = 1500 // um pedido a cada 1,5 s
 
 Deno.serve(async (req) => {
-  if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) {
-    return new Response('não autorizado', { status: 401 })
-  }
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+
+  // O segredo vive no Vault da base de dados; aqui só se confirma.
+  const { data: autorizado } = await sb.rpc('cron_verificar', { p_segredo: req.headers.get('x-cron-secret') ?? '' })
+  if (autorizado !== true) return new Response('não autorizado', { status: 401 })
 
   const { acao, limite } = await req.json().catch(() => ({}))
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
   // Quais os produtos que existem (semanal). Não toca em nomes nem EAN já conhecidos.
   if (acao === 'indexar') {
