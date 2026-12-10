@@ -12,6 +12,7 @@ import './estilos/movimento.css'
 import './estilos/estrutura.css'
 import './estilos/inicio.css'
 import './estilos/sobreposicoes.css'
+import './estilos/pergunta.css'
 
 import App from './App.jsx'
 

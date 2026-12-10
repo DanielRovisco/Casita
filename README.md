@@ -67,6 +67,18 @@ A aba Lista das Compras fala com um projeto Supabase (`supabase/`): escreves "le
 - **Orçamento:** "Pôr X € no Orçamento" cria no orçamento de quem está a usar (Daniel ou Camila) uma despesa "Compras (lista)" na categoria Supermercado, por confirmar. Carregar outra vez atualiza o valor em vez de somar.
 - **Falta:** IA no matching (precisa de uma chave), notificações, tempo real entre telemóveis, limite de tentativas no código.
 
+## Pergunta ao Ninho (assistente)
+
+O botão redondo, em baixo à direita de qualquer página, abre uma conversa. A pergunta vai para a função `pergunta` (Supabase), que usa a API da Anthropic com **ferramentas fixas**: o modelo só escolhe a ferramenta e os parâmetros, e os números saem de funções SQL (`gastos`, `estado_orcamento`, `lista_compras`, `melhor_preco`). Cada resposta traz a fonte (ferramenta, âmbito, nº de registos).
+
+- **Dados:** o Orçamento passa a espelhar-se no Supabase (tabela `registos`, o mesmo formato campo a campo da sincronização), em paralelo com o Firestore, que continua igual. O espelho só envia o que alguém alterou, nunca os valores de exemplo. Atenção: no Supabase estes dados ficam legíveis pelo servidor (precisam de o estar para o assistente os calcular), ao contrário do Firestore, que é cifrado no aparelho.
+- **Permissões:** o código partilhado não distingue pessoas, por isso "meu / dela" **não é garantido pela base de dados**. A regra aplica-se nas ferramentas: só existem os âmbitos `eu` e `conjunto`, a identidade vem do servidor e não do texto da pergunta, e o âmbito "ela" é recusado antes de chegar à base de dados. Quem tiver o código pode, fora do assistente, ver tudo.
+- **Limites:** 40 perguntas por dia por pessoa (`PERGUNTAS_POR_DIA`). Se a IA ou uma ferramenta falhar, a resposta é uma mensagem clara, nunca uma resposta inventada.
+- **Ligar:** em Supabase, *Edge Functions → Secrets*, define `ANTHROPIC_API_KEY`. O modelo vem de `PERGUNTA_MODELO` (por omissão `claude-haiku-5-5`). Sem chave, a função responde "ainda não está ligado".
+- **Acrescentar uma ferramenta:** um esquema em `supabase/functions/pergunta/ferramentas.js` (e a sua validação em `prepararChamada`), uma função SQL `ferramenta_*` só para `service_role`, e casos em `supabase/avaliacao/perguntas.json`.
+- **Avaliação:** `node supabase/avaliacao/avaliar.mjs` valida os 30 casos e a recusa do outro titular. Com `--modelo CODIGO` corre as perguntas contra a função real (precisa da chave e de uma casa de teste com os dados descritos nos casos). Os casos de segurança são eliminatórios.
+- **Limitações:** o Orçamento só guarda o mês corrente, por isso "este ano" não tem resposta. Não há agenda, contas a pagar nem documentos (Fase 2). A resposta não vem em streaming.
+
 ## Notas
 
 - As rotas usam `#` (`#/orcamento`) para funcionarem no GitHub Pages sem servidor.

@@ -4,16 +4,27 @@ import { carregarConfig } from './config.js'
 import { fundir, iguais } from './fusao.js'
 
 /**
- * O que o servidor ainda não tem (ou tem mais antigo). Os campos de origem,
- * carimbados com 0, nunca se enviam: são só os valores de arranque da app, não
- * dados de quem a usa, e não podem passar por informação real.
+ * O que o servidor ainda não tem (ou tem mais antigo). Os campos soltos de
+ * origem (carimbo 0) nunca se enviam: são só valores de arranque da app. Um item
+ * de uma lista que alguém mexeu vai completo, e os itens intocados nunca vão.
  */
 export function paraEnviar(local, remoto) {
   const novos = {}
+  const grupos = new Map() // item -> há algum campo com dados reais?
+  const prefixo = (chave) => (chave.split('.').length >= 3 ? chave.slice(0, chave.lastIndexOf('.')) : null)
+
   for (const [chave, registo] of Object.entries(local)) {
-    if (!(registo.t > 0)) continue
+    const g = prefixo(chave)
+    if (g && registo.t > 0) grupos.set(g, true)
+  }
+
+  for (const [chave, registo] of Object.entries(local)) {
+    const g = prefixo(chave)
+    // um item mexido vai completo (com os campos de origem), senão chegava ao servidor sem existência nem nome
+    const vai = registo.t > 0 || (g !== null && grupos.get(g) === true && Number.isFinite(registo.t))
+    if (!vai) continue
     const l = remoto[chave]
-    if (!l || registo.t > l.t) novos[chave] = registo
+    if (!l || registo.t > l.t || (registo.t === 0 && !l)) novos[chave] = registo
   }
   return novos
 }

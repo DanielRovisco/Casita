@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import BarraTopo from './componentes/BarraTopo.jsx'
 import Lateral from './componentes/Lateral.jsx'
 import Paleta from './componentes/Paleta.jsx'
+import Pergunta from './componentes/Pergunta.jsx'
 import QuemEs from './componentes/QuemEs.jsx'
 import { APPS } from './dados/apps.js'
 import { OUTRA } from './dados/pessoas.js'
@@ -117,6 +118,7 @@ export default function App() {
       </div>
 
       <Paleta aberta={paleta} quem={quem} onFechar={fecharPaleta} onTrocar={trocar} />
+      <Pergunta quem={quem} />
       <QuemEs quem={quem} onEscolher={definirQuem} />
     </>
   )

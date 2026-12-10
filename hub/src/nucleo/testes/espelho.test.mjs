@@ -9,6 +9,14 @@ assert.deepEqual(paraEnviar(local, remoto), { a: { v: 1, t: 10 } })
 assert.deepEqual(paraEnviar({}, remoto), {})
 assert.deepEqual(paraEnviar({ x: { v: 1, t: 3 } }, {}), { x: { v: 1, t: 3 } })
 assert.deepEqual(paraEnviar({ c: { v: 3, t: 0 } }, {}), {})
+// um item mexido vai completo; um item intocado nunca vai
+const item = {
+  'daniel.despesas.d1.@existe': { v: true, t: 0 }, 'daniel.despesas.d1.descricao': { v: 'Renda', t: 0 }, 'daniel.despesas.d1.valor': { v: 700, t: 50 },
+  'daniel.despesas.d2.@existe': { v: true, t: 0 }, 'daniel.despesas.d2.valor': { v: 5, t: 0 },
+}
+const enviar = paraEnviar(item, {})
+assert.deepEqual(Object.keys(enviar).sort(), ['daniel.despesas.d1.@existe', 'daniel.despesas.d1.descricao', 'daniel.despesas.d1.valor'])
+assert.deepEqual(paraEnviar(item, enviar), {})
 // campos corrompidos não rebentam
 assert.deepEqual(paraEnviar({ z: { v: 1, t: NaN } }, {}), {})
 
