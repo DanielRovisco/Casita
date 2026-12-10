@@ -5,6 +5,7 @@ import { useAgora } from './useAgora.js'
 import { achatar, estampar, reconstruir } from './sync/registos.js'
 import { carregarLocal, guardarLocal } from './sync/armazenamento.js'
 import { useSync } from '../../nucleo/sync/useSync.js'
+import { useEspelho } from '../../nucleo/sync/espelho.js'
 import Dashboard from './tabs/Dashboard.jsx'
 import Casa from './tabs/Casa.jsx'
 import Carro from './tabs/Carro.jsx'
@@ -32,6 +33,8 @@ export default function OrcamentoApp() {
   }, [])
 
   const sync = useSync({ registos, aplicarRemoto })
+  // cópia no Supabase, para o assistente poder calcular a partir dos dados
+  useEspelho({ registos, aplicarRemoto, dominio: 'orcamento' })
   const etiqueta = estadoDaSync(sync.situacao)
 
   /** Carimba só os campos que mudaram — é isso que permite fundir por campo. */
