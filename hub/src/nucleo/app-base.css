@@ -13,8 +13,8 @@
   --borda-forte: var(--linha-2);
   --texto-suave: var(--texto-2);
   --texto-fraco: var(--texto-3);
-  --verde: #10B981;
-  --vermelho: #EF4444;
+  --verde: #9bc4a0;
+  --vermelho: #e0907a;
   --raio: 18px;
 
   /* a barra de abas cola por baixo da barra de topo do Ninho, no telemóvel */

@@ -44,7 +44,7 @@ export default function Pergunta({ quem }) {
   return (
     <>
       <button className="pergunta-botao" type="button" aria-label="Perguntar ao Ninho" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
-        <Icone nome={aberto ? 'fechar' : 'pesquisa'} tamanho={20} />
+        <Icone nome={aberto ? 'fechar' : 'balao'} tamanho={20} />
       </button>
 
       {aberto && (

@@ -4,6 +4,7 @@ import { formatarEuro, formatarPercentagem, novoId } from '../../../nucleo/forma
 import { totaisOrcamento } from '../calculos.js'
 import { Barra, LinhaCalculada, ValorEditavel, ValorInput } from '../../../nucleo/componentes.jsx'
 import Donut from '../Donut.jsx'
+import { BarraFeita, Repartido } from '../graficos.jsx'
 
 const NOVA = '@nova'
 
@@ -86,6 +87,32 @@ export default function Orcamento({
           />
         </div>
       </section>
+
+      {(totais.rendimentos > 0 || totais.despesas > 0) && (
+        <section className="cartao">
+          <div className="cartao__topo">
+            <h2 className="cartao__titulo">Este mês</h2>
+            <span className="cartao__sub" style={{ color: totais.sobra < 0 ? VERMELHO : undefined }}>
+              sobra {formatarEuro(totais.sobra)}
+            </span>
+          </div>
+          <BarraFeita rotulo="Entra" previsto={totais.rendimentos} feito={totais.rendimentosRecebidos} cor={VERDE} formatar={formatarEuro} maximo={Math.max(totais.rendimentos, totais.despesas)} />
+          <BarraFeita rotulo="Sai" previsto={totais.despesas} feito={totais.despesasPagas} cor={VERMELHO} formatar={formatarEuro} maximo={Math.max(totais.rendimentos, totais.despesas)} />
+          {totais.despesas > 0 && (
+            <>
+              <hr className="separador" />
+              <p className="cartao__etiqueta">O que já está comprometido</p>
+              <Repartido
+                formatar={formatarEuro}
+                partes={[
+                  { nome: 'Fixo, todos os meses', valor: totais.despesasFixas, cor: '#c9a46a' },
+                  { nome: 'Só este mês', valor: totais.despesas - totais.despesasFixas, cor: '#6b6256' },
+                ]}
+              />
+            </>
+          )}
+        </section>
+      )}
 
       <section className="cartao">
         <div className="cartao__topo">

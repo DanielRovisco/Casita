@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { COR_CASA, VERDE, VERMELHO } from '../estado.js'
 import { formatarEuro, formatarNumero, formatarPercentagem } from '../../../nucleo/formato.js'
 import {
@@ -13,6 +13,8 @@ import {
   saldoCasa,
 } from '../calculos.js'
 import { useAgora } from '../useAgora.js'
+import { mesesParaObjetivo, projecaoCasa } from '../projecoes.js'
+import { Evolucao } from '../graficos.jsx'
 import { Barra, LinhaCalculada, LinhaEditavel, ValorEditavel } from '../../../nucleo/componentes.jsx'
 
 const dataCurta = (instante) =>
@@ -34,6 +36,8 @@ export default function Casa({ dados, onChange }) {
   const diasQueFaltam = diasAteFimDoMes(agora)
   const pct = progresso(saldo, dados.objetivo)
   const falta = dados.objetivo - saldo
+  const serie = useMemo(() => projecaoCasa(dados, 24, agora), [dados, agora])
+  const faltam = mesesParaObjetivo(dados, agora)
 
   return (
     <>
@@ -105,6 +109,19 @@ export default function Casa({ dados, onChange }) {
             onChange={(objetivo) => atualizar({ objetivo })}
             formatar={formatarEuro}
           />
+        )}
+      </section>
+
+      <section className="cartao">
+        <div className="cartao__topo">
+          <h2 className="cartao__titulo">Próximos 2 anos</h2>
+          <span className="cartao__sub">só juros</span>
+        </div>
+        <Evolucao pontos={serie} cor={COR_CASA} meta={dados.objetivo} formatar={formatarEuro} titulo="Projeção da poupança da casa nos próximos 2 anos" />
+        {faltam !== null && (
+          <p className="nota">
+            Sem entradas novas, o objetivo chega daqui a {faltam >= 12 ? `${Math.floor(faltam / 12)} anos e ${faltam % 12} meses` : `${faltam} meses`}.
+          </p>
         )}
       </section>
 

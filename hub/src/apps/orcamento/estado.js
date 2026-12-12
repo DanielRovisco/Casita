@@ -4,10 +4,10 @@ export const CHAVE = 'casita-v2'
 export const CHAVE_ANTIGA = 'orcamento-mensal-v1'
 
 export const CATEGORIAS_INICIAIS = [
-  { id: 'poupanca', nome: 'Poupança', cor: '#3B82F6' },
-  { id: 'essencial', nome: 'Essencial', cor: '#10B981' },
-  { id: 'lazer', nome: 'Lazer', cor: '#F59E0B' },
-  { id: 'outro', nome: 'Outro', cor: '#6B7280' },
+  { id: 'poupanca', nome: 'Poupança', cor: '#c9a46a' },
+  { id: 'essencial', nome: 'Essencial', cor: '#8fb3a3' },
+  { id: 'lazer', nome: 'Lazer', cor: '#d98a6a' },
+  { id: 'outro', nome: 'Outro', cor: '#7d7467' },
 ]
 
 /** Antes a despesa guardava o nome da categoria em vez do id. */
@@ -34,10 +34,10 @@ export const CORES_CATEGORIA = [
   '#6B7280',
 ]
 
-export const COR_CASA = '#3B82F6'
-export const COR_CARRO = '#06B6D4'
-export const VERDE = '#10B981'
-export const VERMELHO = '#EF4444'
+export const COR_CASA = '#c9a46a'
+export const COR_CARRO = '#8fb3a3'
+export const VERDE = '#9bc4a0'
+export const VERMELHO = '#e0907a'
 
 export const ABAS = [
   { id: 'dashboard', nome: 'Dashboard' },

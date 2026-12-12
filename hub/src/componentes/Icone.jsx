@@ -41,6 +41,12 @@ const TRACOS = {
       <circle cx="16.5" cy="19" r="1.3" />
     </>
   ),
+  balao: (
+    <>
+      <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h-.5A2.5 2.5 0 0 1 4 12.5z" transform="translate(.5 .5)" />
+      <path d="M9 9.5h6M9 12h3.5" />
+    </>
+  ),
   mais: <path d="M12 5v14M5 12h14" />,
   seta: <path d="M7.5 16.5 16.5 7.5M8.5 7.5h8v8" />,
   voltar: <path d="M19 12H5.5M11 6.5 5.5 12l5.5 5.5" />,

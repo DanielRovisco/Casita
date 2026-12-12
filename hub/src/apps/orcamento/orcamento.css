@@ -1,0 +1,119 @@
+/* O Orçamento no tema do Ninho: serifada nos números, ouro e fios finos, luz quente nos cartões. */
+
+.cartao {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 22px 20px;
+  border-radius: 22px;
+  border-color: var(--linha);
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgba(201, 164, 106, 0.06), transparent 70%),
+    var(--cartao);
+}
+
+.cartao__etiqueta {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.cartao__titulo { font-size: 20px; }
+
+.cartao__sub {
+  font-size: 12.5px;
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+
+.valor-grande {
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.cartao--hero { padding-top: 26px; }
+.cartao--hero .valor-grande { font-size: clamp(2.6rem, 11vw, 3.6rem); }
+
+.valor-medio {
+  font: 340 1.7rem / 1.1 var(--fonte-titulo);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.hero__delta { margin: 8px 0 4px; font-size: 14px; color: var(--texto-2); }
+
+.separador { border-top-color: var(--linha); margin: 18px 0; }
+.nota { color: var(--texto-3); }
+
+/* abas: o mesmo gosto das pastilhas do Ninho */
+.aba { background: transparent; border-color: var(--linha); font-weight: 500; }
+.aba--ativa { background: rgba(201, 164, 106, 0.1); border-color: rgba(201, 164, 106, 0.45); color: var(--ouro-claro); }
+
+.chip-sync { background: transparent; border-color: var(--linha); }
+
+/* gráfico de evolução */
+.grafico { margin: 14px 0 6px; }
+.grafico__valor { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--texto-3); }
+.grafico__valor b { font: 400 1.05rem var(--fonte-titulo); color: var(--texto); font-variant-numeric: lining-nums tabular-nums; }
+.grafico__caixa { position: relative; height: 150px; margin-top: 6px; touch-action: pan-y; cursor: crosshair; }
+.grafico__caixa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.grafico__meta { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.7; }
+.grafico__guia { stroke: var(--linha-2); stroke-width: 1; }
+.grafico__ponto { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(11, 10, 9, 0.9); pointer-events: none; }
+.grafico__meta-rotulo { position: absolute; right: 0; transform: translateY(-120%); font-size: 11px; color: var(--texto-3); pointer-events: none; }
+.grafico__eixo { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11.5px; color: var(--texto-3); }
+
+/* barras do mês */
+.barra-feita { margin: 0 0 16px; }
+.barra-feita__topo { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--texto-2); }
+.barra-feita__topo b { font: 400 1.05rem var(--fonte-titulo); color: var(--texto); font-variant-numeric: lining-nums tabular-nums; }
+.barra-feita__pista { position: relative; height: 12px; margin-top: 8px; }
+.barra-feita__previsto { position: absolute; inset: 0 auto 0 0; border: 1px solid; border-radius: 6px; opacity: 0.55; }
+.barra-feita__feito { position: absolute; inset: 0 auto 0 0; border-radius: 6px; transition: width 0.8s var(--suave); }
+.barra-feita__nota { margin: 6px 0 0; font-size: 12px; color: var(--texto-3); }
+
+/* uma barra repartida */
+.repartido__barra { display: flex; gap: 3px; height: 10px; margin: 16px 0 12px; }
+.repartido__barra span { min-width: 3px; border-radius: 5px; transition: width 0.8s var(--suave); }
+.repartido__legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--texto-2); }
+.repartido__legenda li { display: flex; align-items: center; gap: 8px; }
+.repartido__legenda i { width: 8px; height: 8px; border-radius: 50%; }
+.repartido__legenda b { font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.duo .cartao__etiqueta { margin-bottom: 6px; }
+
+.linha-pessoa {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.linha-pessoa:last-of-type { border-bottom: 0; }
+.linha-pessoa__nome { font: 380 1.05rem var(--fonte-titulo); }
+.linha-pessoa__nota { font-size: 12.5px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-pessoa b { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* campos e botões, mais discretos */
+.campo { background: transparent; border-color: var(--linha-2); }
+.btn-adicionar { background: transparent; border-color: var(--linha-2); }
+.barra { color: var(--ouro); }
+
+.donut__vazio { stroke: var(--linha-2); fill: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-feita__feito, .repartido__barra span { transition: none; }
+}
