@@ -20,6 +20,9 @@ export default function Pergunta({ quem }) {
     fim.current?.scrollIntoView({ block: 'end' })
   }, [conversa, aPensar])
 
+  const ativo = useRef(true)
+  useEffect(() => () => { ativo.current = false }, [])
+
   useEffect(() => {
     if (!aberto) return undefined
     const fechar = (e) => e.key === 'Escape' && setAberto(false)
@@ -36,9 +39,16 @@ export default function Pergunta({ quem }) {
     setConversa((c) => [...c, { papel: 'user', texto: limpa }])
     setTexto('')
     setAPensar(true)
-    const r = await perguntar({ pergunta: limpa, historico, quem, codigo: carregarConfig().codigo })
-    setConversa((c) => [...c, { papel: 'assistant', texto: r.texto, fontes: r.fontes, erro: !r.ok }])
-    setAPensar(false)
+    try {
+      const r = await perguntar({ pergunta: limpa, historico, quem, codigo: carregarConfig().codigo })
+      if (!ativo.current) return
+      setConversa((c) => [...c, { papel: 'assistant', texto: r.texto, fontes: r.fontes, erro: !r.ok }])
+    } catch {
+      if (!ativo.current) return
+      setConversa((c) => [...c, { papel: 'assistant', texto: 'Não consegui responder. Tenta outra vez.', erro: true }])
+    } finally {
+      if (ativo.current) setAPensar(false)
+    }
   }
 
   return (

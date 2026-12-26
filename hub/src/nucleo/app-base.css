@@ -443,7 +443,6 @@
   .linha--rendimento { grid-template-columns: 22px 1fr 120px 34px 40px; gap: 8px; }
   .linha--despesa { grid-template-columns: 22px 1fr 136px 120px 34px 40px; }
   .linha--despesa > * { grid-area: auto !important; }
-  .linha--despesa > * { grid-area: auto !important; }
 }
 
 /* ---------- sincronização ---------- */
@@ -512,12 +511,6 @@
   font-size: 15px;
   font-weight: 650;
   cursor: pointer;
-}
-
-.btn-principal {
-  background: #2563EB;
-  border: 1px solid #3B82F6;
-  color: #FFFFFF;
 }
 
 .btn-principal:disabled {

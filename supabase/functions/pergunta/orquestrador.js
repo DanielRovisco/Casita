@@ -49,6 +49,7 @@ export async function responder({ pergunta, historico = [], quem, codigo, chave,
 
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const resposta = await chamarModelo({ fetcher, chave, modelo, mensagens })
+    if (!resposta.content) throw new Error('resposta_vazia')
     mensagens.push({ role: 'assistant', content: resposta.content })
 
     const pedidos = (resposta.content ?? []).filter((b) => b.type === 'tool_use')

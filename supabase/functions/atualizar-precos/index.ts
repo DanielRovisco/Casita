@@ -11,7 +11,7 @@ const ATRASO_MS = 1500 // um pedido a cada 1,5 s
 async function buscarXml(url: string): Promise<string> {
   const r = await fetch(url, { headers: { 'User-Agent': auchan.USER_AGENT }, signal: AbortSignal.timeout(30000) })
   if (!r.ok) throw new Error(`HTTP ${r.status}`)
-  if (url.endsWith('.gz')) return await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).text()
+  if (new URL(url).pathname.endsWith('.gz')) return await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).text()
   return await r.text()
 }
 
@@ -72,20 +72,22 @@ Deno.serve(async (req) => {
         const p = LOJAS[sp.store_id].analisarProduto(await auchan.buscarPagina(sp.url), sp.url)
         if (!p) throw new Error('sem preço na página')
         const agora = new Date().toISOString()
-        await sb.from('store_products').update({
+        const { error: errUp } = await sb.from('store_products').update({
           name: p.name, brand: p.brand, ean: p.ean, size_value: p.size_value, size_unit: p.size_unit,
           last_price: p.price, last_unit_price: p.unit_price, last_promo_price: p.promo_price,
           last_promo_ends: p.promo_ends, last_list_price: p.list_price,
           last_seen: agora, fetch_failures: 0,
         }).eq('id', sp.id)
+        if (errUp) throw new Error(`update: ${errUp.message}`)
 
         const mudou = sp.last_price !== p.price || sp.last_list_price !== p.list_price
         const velho = !sp.last_seen || Date.now() - Date.parse(sp.last_seen) > 20 * 3600 * 1000
         if (mudou || velho) {
-          await sb.from('price_history').insert({
+          const { error: errHist } = await sb.from('price_history').insert({
             store_product_id: sp.id, price: p.price, unit_price: p.unit_price,
             promo_price: p.promo_price, promo_ends: p.promo_ends, list_price: p.list_price,
           })
+          if (errHist) throw new Error(`history: ${errHist.message}`)
           resumo.alterados++
         }
         resumo.lidos++

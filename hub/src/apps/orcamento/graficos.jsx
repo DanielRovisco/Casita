@@ -17,6 +17,7 @@ export function Evolucao({ pontos, cor, meta, formatar, titulo, rotulo = rotuloM
   const id = useMemo(() => `g${Math.random().toString(36).slice(2, 8)}`, [])
 
   const geometria = useMemo(() => {
+    if (pontos.length < 2) return null
     const valores = pontos.map((p) => p.valor)
     const incluiMeta = meta > 0 && meta < Math.max(...valores) * 2.5
     let min = Math.min(...valores, incluiMeta ? meta : Infinity)
@@ -34,7 +35,7 @@ export function Evolucao({ pontos, cor, meta, formatar, titulo, rotulo = rotuloM
     return { xs, ys, linha, area, yMeta: incluiMeta ? y(meta) : null }
   }, [pontos, meta])
 
-  if (pontos.length < 2) return null
+  if (!geometria) return null
 
   const escolher = (e) => {
     const r = caixa.current.getBoundingClientRect()

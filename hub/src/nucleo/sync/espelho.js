@@ -46,7 +46,7 @@ const INTERVALO = 30000
  * nada de lado nenhum. Sem código (mínimo 8 caracteres) fica desligado.
  */
 export function useEspelho({ registos, aplicarRemoto, dominio }) {
-  const codigo = carregarConfig().codigo.trim()
+  const codigo = useRef(carregarConfig().codigo.trim()).current
   const ligado = codigo.length >= 8
   const [situacao, setSituacao] = useState(ligado ? 'a-ligar' : 'desligado')
   const ref = useRef(registos)
